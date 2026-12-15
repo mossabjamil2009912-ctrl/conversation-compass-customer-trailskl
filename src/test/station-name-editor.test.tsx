@@ -6,6 +6,7 @@ import { StationNameEditor } from "@/components/monitoring/StationNameEditor";
 const save = vi.hoisted(() => vi.fn());
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/monitoring.functions", () => ({ adminRenameSystem: save }));
+vi.mock("@/lib/noc-edit.functions", () => ({ renameNocStation: vi.fn() }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 function show(pw = "") {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });

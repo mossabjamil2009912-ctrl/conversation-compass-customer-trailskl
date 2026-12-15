@@ -2,64 +2,64 @@
   {
     "capability": "code",
     "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8",
-    "outcome": "Latest requested source selected",
-    "status": "pending",
-    "next_action": "Copy application files"
+    "outcome": "Requested b623c334 source at 851fb414 imported; managed clients and pinned runtime retained.",
+    "status": "verified",
+    "next_action": "None."
   },
   {
     "capability": "schema",
     "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8",
-    "outcome": "30 older tables installed",
-    "status": "pending",
-    "next_action": "Reconcile newest monitoring schema"
+    "outcome": "Monitoring, reports, portal links and source telemetry/NOC functions reconciled through migrations.",
+    "status": "verified",
+    "next_action": "None."
   },
   {
     "capability": "records",
     "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8",
-    "outcome": "Filtered 2729 source rows available",
-    "status": "pending",
-    "next_action": "Import using supported data write tool"
+    "outcome": "User-approved migration restored 2729 filtered rows across 30 snapshot tables; transactional counts matched. 81 customers, 1000 messages, 45 quotes, 46 stations.",
+    "status": "verified",
+    "next_action": "Snapshot contains no historical system readings/daily totals/alerts; import those only if supplied."
   },
   {
     "capability": "uploaded file bytes",
     "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8",
-    "outcome": "169 private objects available",
-    "status": "pending",
-    "next_action": "Restore privately through supported storage tool"
+    "outcome": "169 private storage files preserved under data/storage; private catalogs, crm-attachments and study-files buckets created. Bytes not uploaded: offered storage_upload requires public SELECT; no public access granted and no service-role copying script run.",
+    "status": "blocked",
+    "next_action": "A supported private-bucket upload mechanism is needed; current tools do not offer one."
   },
   {
     "capability": "assets",
     "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8",
-    "outcome": "Source scoped pointers detected",
-    "status": "pending",
-    "next_action": "Transfer into current project"
+    "outcome": "1082 source media pointers downloaded from their exact source URLs, reuploaded and references rewritten.",
+    "status": "verified",
+    "next_action": "None."
   },
   {
     "capability": "authorization",
     "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8",
-    "outcome": "Source access checks retained",
-    "status": "pending",
-    "next_action": "Configure required secrets"
+    "outcome": "Administrator and NOC edit passwords saved securely; encryption secrets generated. Browser verified sales login and temporary customer note save; temporary record removed.",
+    "status": "partial",
+    "next_action": "FLOW_PIN, ENGINEER_ADDER_CODE and retained external shared secrets not supplied."
   },
   {
     "capability": "external providers",
     "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8",
-    "outcome": "Source integrations preserved",
+    "outcome": "Existing n8n, SMS, telemetry, Firebase push, GitHub and AI code retained. GitHub connected. AI contracts generated for original models; live inference not exercised.",
     "status": "pending",
-    "next_action": "Connect n8n, telemetry, SMS and push credentials"
+    "next_action": "Connect n8n and supply retained provider credentials securely; do not treat missing telemetry as working live data."
   },
   {
     "capability": "schedules",
     "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8",
-    "outcome": "Source jobs retained without activation",
+    "outcome": "Original job endpoints retained, no schedules activated.",
     "status": "pending",
-    "next_action": "Configure after publishing"
+    "next_action": "Requires provider credentials and publishing/caller URL cutover."
   },
   {
     "capability": "verification",
     "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8",
-    "outcome": "Not yet checked",
-    "status": "pending",
-    "next_action": "Check tests and browser"
+    "outcome": "Latest build OK; 135 test files / 808 tests pass. Browser verified home, imported station offline filter, NOC wallboard, admin login and Cloud note write/read; temporary test customer deleted.",
+    "status": "partial",
+    "next_action": "Private file downloads and live providers remain unverified; no historical readings included in supplied snapshot."
   }
 ]

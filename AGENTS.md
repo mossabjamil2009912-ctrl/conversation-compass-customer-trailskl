@@ -45,3 +45,5 @@ use the editor.
 - Share CustomerExperience between the public customer route and CRM previews, but only public entry creates a customer session. Why: previews must not replace the administrator session.
 
 - CRM engineers portal uses ActsAdmin for approved profiles and pending registration requests; public /acts remains separate. Why: the staff portal manages engineers without exposing customer service workflows.
+- Import source application files without replacing generated Cloud clients, migration history or pinned TanStack runtime versions. Why: imported code must use this project's managed infrastructure.
+- Transfer source-scoped media pointers with lovable-assets and rewrite their references; keep private storage backups outside public paths. Why: foreign pointers do not resolve here and private attachments must not become public.
