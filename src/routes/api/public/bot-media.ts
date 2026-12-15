@@ -17,26 +17,47 @@ export const Route = createFileRoute("/api/public/bot-media")({
       POST: async ({ request }) => {
         const got = Buffer.from(request.headers.get("x-bot-secret") ?? "");
         const exp = Buffer.from(process.env["BOT_INGEST_SECRET"] ?? "");
-        if (!exp.length || got.length !== exp.length || !timingSafeEqual(got, exp)) return new Response("Unauthorized", { status: 401 });
+        if (!exp.length || got.length !== exp.length || !timingSafeEqual(got, exp))
+          return new Response("Unauthorized", { status: 401 });
         const p = Body.safeParse(await request.json().catch(() => null));
         if (!p.success) return new Response(p.error.message, { status: 400 });
         const d = p.data;
         const { supabaseAdmin } = await import("@/lib/db.server");
-        const { data: c } = await supabaseAdmin.from("customers").select("id").eq("phone", d.phone.replace(/[^\d+]/g, "")).maybeSingle();
+        const { data: c } = await supabaseAdmin
+          .from("customers")
+          .select("id")
+          .eq("phone", d.phone.replace(/[^\d+]/g, ""))
+          .maybeSingle();
         if (!c) return Response.json({ ok: false });
         // ننتظر قليلاً حتى يُسجَّل الحوار نفسه، حتى لا تسبق فقاعة الملف رسالة العميل
         let m: { id: string } | null = null;
         for (let i = 0; i < 4 && !m; i++) {
           if (i) await new Promise((r) => setTimeout(r, 1500));
           const since = new Date(Date.now() - 10 * 60000).toISOString();
-          const { data } = await supabaseAdmin.from("messages").select("id")
-            .eq("customer_id", c.id).eq("direction", "bot").eq("kind", "pdf").eq("text", d.text).is("media_id", null)
-            .gte("created_at", since).order("created_at", { ascending: false }).limit(1).maybeSingle();
+          const { data } = await supabaseAdmin
+            .from("messages")
+            .select("id")
+            .eq("customer_id", c.id)
+            .eq("direction", "bot")
+            .eq("kind", "pdf")
+            .eq("text", d.text)
+            .is("media_id", null)
+            .gte("created_at", since)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
           m = data;
         }
-        const patch = { media_id: d.media_id, file_name: d.file_name ?? null, mime: d.mime ?? "application/pdf" };
+        const patch = {
+          media_id: d.media_id,
+          file_name: d.file_name ?? null,
+          mime: d.mime ?? "application/pdf",
+        };
         if (m) await supabaseAdmin.from("messages").update(patch).eq("id", m.id);
-        else await supabaseAdmin.from("messages").insert({ customer_id: c.id, direction: "bot", kind: "pdf", text: d.text, ...patch });
+        else
+          await supabaseAdmin
+            .from("messages")
+            .insert({ customer_id: c.id, direction: "bot", kind: "pdf", text: d.text, ...patch });
         return Response.json({ ok: true });
       },
     },

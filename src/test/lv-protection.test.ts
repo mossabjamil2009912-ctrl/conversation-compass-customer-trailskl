@@ -9,7 +9,10 @@ describe("6.2 kW lithium stand protection swap", () => {
   });
 
   it.each([8, 12, 16, 20])("does not swap protection for a %i kW inverter", (kw) => {
-    const lines = [{ key: `INV_DEYE_${kw}K_1P`, qty: 1 }, { key: "ac_01", qty: 1 }];
+    const lines = [
+      { key: `INV_DEYE_${kw}K_1P`, qty: 1 },
+      { key: "ac_01", qty: 1 },
+    ];
     expect(lvProtectionSwap(lines, "uf")).toBeNull();
     expect(lvProtectionSwap(lines, "fp")).toBeNull();
   });
@@ -17,6 +20,14 @@ describe("6.2 kW lithium stand protection swap", () => {
   it("does not enable the stand with absent or mixed inverter equipment", () => {
     expect(lvProtectionSwap([], "uf")).toBeNull();
     expect(lvProtectionSwap([{ key: "INV_LIPOWER_6_2K", qty: 0 }], "uf")).toBeNull();
-    expect(lvProtectionSwap([{ key: "INV_LIPOWER_6_2K", qty: 1 }, { key: "INV_DEYE_8K_1P", qty: 1 }], "uf")).toBeNull();
+    expect(
+      lvProtectionSwap(
+        [
+          { key: "INV_LIPOWER_6_2K", qty: 1 },
+          { key: "INV_DEYE_8K_1P", qty: 1 },
+        ],
+        "uf",
+      ),
+    ).toBeNull();
   });
 });

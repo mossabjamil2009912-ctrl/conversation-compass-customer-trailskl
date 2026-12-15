@@ -11,9 +11,14 @@ type Stamped<T> = { data: T; at: number };
 export async function clearQuerySnapshots() {
   try {
     const stored = await keys();
-    await delMany(stored.filter((key) => typeof key === "string" &&
-      (key.startsWith(PREFIX) || key === "actes-crm-cache")));
-  } catch { /* Restricted storage must not prevent opening the app. */ }
+    await delMany(
+      stored.filter(
+        (key) => typeof key === "string" && (key.startsWith(PREFIX) || key === "actes-crm-cache"),
+      ),
+    );
+  } catch {
+    /* Restricted storage must not prevent opening the app. */
+  }
 }
 
 /** Remembers the newest successful copy of a screen's data on the device. */
@@ -58,7 +63,12 @@ export type OfflineQueryOptions<T> = {
  * Same query, but the result is copied to the device on every success and read back
  * from the device when the internet is missing or the request fails.
  */
-export function offlineQuery<T>({ queryKey, queryFn, refetchInterval, staleTime }: OfflineQueryOptions<T>) {
+export function offlineQuery<T>({
+  queryKey,
+  queryFn,
+  refetchInterval,
+  staleTime,
+}: OfflineQueryOptions<T>) {
   const key = JSON.stringify(queryKey);
   return {
     queryKey,

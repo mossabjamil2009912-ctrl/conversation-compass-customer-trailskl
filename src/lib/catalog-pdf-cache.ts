@@ -13,10 +13,19 @@ export async function loadCatalogPdf(id: string, remoteUrl: string | null): Prom
     if (hit && (!source || hit.headers.get("X-Catalog-Source") === source)) return await hit.blob();
     if (!remoteUrl) return null;
     let res: Response;
-    try { res = await fetch(remoteUrl); } catch { return hit ? await hit.blob() : null; }
+    try {
+      res = await fetch(remoteUrl);
+    } catch {
+      return hit ? await hit.blob() : null;
+    }
     if (!res.ok) return hit ? await hit.blob() : null;
     const blob = await res.blob();
-    await cache.put(keyOf(id), new Response(blob, { headers: { "Content-Type": "application/pdf", "X-Catalog-Source": source ?? "" } }));
+    await cache.put(
+      keyOf(id),
+      new Response(blob, {
+        headers: { "Content-Type": "application/pdf", "X-Catalog-Source": source ?? "" },
+      }),
+    );
     return blob;
   } catch {
     return remoteUrl ? fetchBlob(remoteUrl) : null;
@@ -24,5 +33,10 @@ export async function loadCatalogPdf(id: string, remoteUrl: string | null): Prom
 }
 
 async function fetchBlob(url: string) {
-  try { const r = await fetch(url); return r.ok ? await r.blob() : null; } catch { return null; }
+  try {
+    const r = await fetch(url);
+    return r.ok ? await r.blob() : null;
+  } catch {
+    return null;
+  }
 }

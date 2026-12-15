@@ -2,9 +2,7 @@
 
 // Clear-sky hourly irradiance weights (hours 0..23, sums to 1.000).
 const SOLAR_WEIGHTS = [
-  0, 0, 0, 0, 0, 0,
-  0.02, 0.055, 0.095, 0.125, 0.145, 0.155,
-  0.145, 0.12, 0.08, 0.04, 0.015, 0.005,
+  0, 0, 0, 0, 0, 0, 0.02, 0.055, 0.095, 0.125, 0.145, 0.155, 0.145, 0.12, 0.08, 0.04, 0.015, 0.005,
   0, 0, 0, 0, 0, 0,
 ];
 
@@ -47,7 +45,11 @@ export type DaySim = {
   peakPv: number;
 };
 
-function buildLoadProfile(loads: number[] | null | undefined, dailyLoadKwh: number, nightPct: number): number[] {
+function buildLoadProfile(
+  loads: number[] | null | undefined,
+  dailyLoadKwh: number,
+  nightPct: number,
+): number[] {
   if (loads && loads.length === 24 && loads.some((v) => v > 0)) {
     return loads.map((v) => Math.max(0, Number(v) || 0));
   }
@@ -91,7 +93,7 @@ export function simulateDay(i: DaySimInput): DaySim {
         } else if (deficit > 0) {
           const avail = Math.max(0, (soc - minSoc) * batKwh) * dischargeEff;
           bUse = Math.min(deficit, maxPower, avail);
-          soc -= (bUse / dischargeEff) / batKwh;
+          soc -= bUse / dischargeEff / batKwh;
         }
         soc = Math.max(minSoc, Math.min(maxSoc, soc));
       }
@@ -132,11 +134,28 @@ export function simulateDay(i: DaySimInput): DaySim {
   }
 
   return {
-    load, pv, solarDirect, batUsed, genUsed, soc: socPts,
-    dailyLoad, dailyPv, dailySolarDirect, dailyBat, dailyGen, dailyClean,
+    load,
+    pv,
+    solarDirect,
+    batUsed,
+    genUsed,
+    soc: socPts,
+    dailyLoad,
+    dailyPv,
+    dailySolarDirect,
+    dailyBat,
+    dailyGen,
+    dailyClean,
     usableBatKwh: Math.round(batKwh * (1 - minSoc)),
-    cleanPct, solarPct, batPct,
-    baselineGenHours, remGenHours, offGenHours, offGenPct, solarHours, batHours,
+    cleanPct,
+    solarPct,
+    batPct,
+    baselineGenHours,
+    remGenHours,
+    offGenHours,
+    offGenPct,
+    solarHours,
+    batHours,
     peakLoad: Math.max(...load, 0),
     avgLoad: dailyLoad / 24,
     peakPv: Math.max(...pv, 0),

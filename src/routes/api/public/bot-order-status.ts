@@ -19,23 +19,32 @@ export const Route = createFileRoute("/api/public/bot-order-status")({
           return new Response("Unauthorized", { status: 401 });
         }
         let raw: unknown;
-        try { raw = await request.json(); } catch { return new Response("Bad JSON", { status: 400 }); }
+        try {
+          raw = await request.json();
+        } catch {
+          return new Response("Bad JSON", { status: 400 });
+        }
         const p = Body.safeParse(raw);
         if (!p.success) return new Response(p.error.message, { status: 400 });
         const digits = p.data.phone.replace(/\D/g, "");
         const tail = digits.slice(-9);
         const { supabaseAdmin } = await import("@/lib/db.server");
         const { data: rows, error } = await supabaseAdmin
-          .from("orders").select("id,status,phone").like("phone", `%${tail}`)
-          .order("created_at", { ascending: false }).limit(1);
+          .from("orders")
+          .select("id,status,phone")
+          .like("phone", `%${tail}`)
+          .order("created_at", { ascending: false })
+          .limit(1);
         if (error) return new Response(error.message, { status: 500 });
         const last = rows?.[0];
         if (!last) return Response.json({ ok: true, found: false });
         if (last.status !== "pending") {
           return Response.json({ ok: false, found: true, status: last.status });
         }
-        const { error: uerr } = await supabaseAdmin.from("orders")
-          .update({ status: p.data.status, decided_at: new Date().toISOString() }).eq("id", last.id);
+        const { error: uerr } = await supabaseAdmin
+          .from("orders")
+          .update({ status: p.data.status, decided_at: new Date().toISOString() })
+          .eq("id", last.id);
         if (uerr) return new Response(uerr.message, { status: 500 });
         return Response.json({ ok: true, found: true, status: p.data.status });
       },

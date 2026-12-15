@@ -12,8 +12,16 @@ if (!code) throw new Error("Missing State Machine");
 const start = code.indexOf("function szStorF()");
 const end = code.indexOf("function szStorCap()", start);
 if (start < 0 || end < 0) throw new Error("Missing bot storage defaults");
-const bot = new Function("ACTES_F", `${code.slice(start, end)}; return szStorF();`) as
-  (f: { m1dKwh?: number }) => { m1d: number; m1dMin: number; m1dMaxB: number; reef: number; reefMin: number; reefMaxB: number };
+const bot = new Function("ACTES_F", `${code.slice(start, end)}; return szStorF();`) as (f: {
+  m1dKwh?: number;
+}) => {
+  m1d: number;
+  m1dMin: number;
+  m1dMaxB: number;
+  reef: number;
+  reefMin: number;
+  reefMaxB: number;
+};
 
 describe("Pylontech exact-model datasheet calculations", () => {
   it("M1D uses the documented 57.6 V × 314 Ah energy, not an upward rounded capacity", () => {
@@ -27,12 +35,25 @@ describe("Pylontech exact-model datasheet calculations", () => {
     expect([bot({}).m1dMin, bot({}).m1dMaxB]).toEqual([6, 15]);
   });
   it("ReefMagic retains 7.5 kWh and 2–10 modules per tower", () => {
-    expect([DEFAULT_FORMULAS.reefKwh, DEFAULT_FORMULAS.reefMinBat, DEFAULT_FORMULAS.reefMaxBat]).toEqual([7.5, 2, 10]);
+    expect([
+      DEFAULT_FORMULAS.reefKwh,
+      DEFAULT_FORMULAS.reefMinBat,
+      DEFAULT_FORMULAS.reefMaxBat,
+    ]).toEqual([7.5, 2, 10]);
     expect([bot({}).reef, bot({}).reefMin, bot({}).reefMaxB]).toEqual([7.5, 2, 10]);
-    expect(storageParts("reef", 75)).toEqual([["BAT_PYLON_REEFMAGIC_7_5K", 10], ["CTRL_REEFMAGIC", 1]]);
+    expect(storageParts("reef", 75)).toEqual([
+      ["BAT_PYLON_REEFMAGIC_7_5K", 10],
+      ["CTRL_REEFMAGIC", 1],
+    ]);
   });
   it("reports the actual 16.1 kWh Fidus Plus energy without changing quote quantities", () => {
-    const item = { key: "BAT_FIDUS_16K", name: "Fidus Battery Plus", category: "batteries", unit: "حبة", price: 1 };
+    const item = {
+      key: "BAT_FIDUS_16K",
+      name: "Fidus Battery Plus",
+      category: "batteries",
+      unit: "حبة",
+      price: 1,
+    };
     const details = explainEquations([{ ...item, qty: 3 }], [item], { need: 80, nightPct: 50 });
     const storage = details.find((row) => row.storage)?.storage;
     expect(storage?.qty).toBe(3);

@@ -14,16 +14,31 @@ export const listTeam = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/lib/db.server");
     const [t, q] = await Promise.all([
       supabaseAdmin.from("user_team").select("id,name,phone,active,created_at").order("created_at"),
-      supabaseAdmin.from("quotes").select("created_by_team_id").not("created_by_team_id", "is", null),
+      supabaseAdmin
+        .from("quotes")
+        .select("created_by_team_id")
+        .not("created_by_team_id", "is", null),
     ]);
     if (t.error) throw new Error(t.error.message);
     const counts: Record<string, number> = {};
-    for (const r of q.data ?? []) if (r.created_by_team_id) counts[r.created_by_team_id] = (counts[r.created_by_team_id] ?? 0) + 1;
+    for (const r of q.data ?? [])
+      if (r.created_by_team_id)
+        counts[r.created_by_team_id] = (counts[r.created_by_team_id] ?? 0) + 1;
     return (t.data ?? []).map((m) => ({ ...m, quotes: counts[m.id] ?? 0 }));
   });
 
 export const saveTeamMember = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ pw: z.string(), id: z.string().uuid().optional(), name: z.string().trim().min(2).max(120), phone: z.string().max(40), active: z.boolean() }).parse(d))
+  .inputValidator((d) =>
+    z
+      .object({
+        pw: z.string(),
+        id: z.string().uuid().optional(),
+        name: z.string().trim().min(2).max(120),
+        phone: z.string().max(40),
+        active: z.boolean(),
+      })
+      .parse(d),
+  )
   .handler(async ({ data }) => {
     check(data.pw);
     const phone = normPhone(data.phone);
@@ -52,9 +67,20 @@ export const listMemberQuotes = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     check(data.pw);
     const { supabaseAdmin } = await import("@/lib/db.server");
-    const { data: rows, error } = await supabaseAdmin.from("quotes")
+    const { data: rows, error } = await supabaseAdmin
+      .from("quotes")
       .select("id,quote_no,customer_name,phone,city,total,items,notes,created_at")
-      .eq("created_by_team_id", data.id).order("created_at", { ascending: false }).limit(300);
+      .eq("created_by_team_id", data.id)
+      .order("created_at", { ascending: false })
+      .limit(300);
     if (error) throw new Error(error.message);
-    return (rows ?? []).map((r) => ({ ...r, items: (Array.isArray(r.items) ? r.items : []) as { name: string; qty: number; price: number; unit: string | null }[] }));
+    return (rows ?? []).map((r) => ({
+      ...r,
+      items: (Array.isArray(r.items) ? r.items : []) as {
+        name: string;
+        qty: number;
+        price: number;
+        unit: string | null;
+      }[],
+    }));
   });

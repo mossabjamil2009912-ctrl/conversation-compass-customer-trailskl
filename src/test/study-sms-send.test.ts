@@ -36,7 +36,8 @@ describe("study SMS dispatch", () => {
     vi.stubEnv("QUICKCONNECT_API_KEY", "test-only-not-a-real-key");
     mocks.maybeSingle.mockResolvedValue({ data: { phone: "+967773903901", status: "pending" } });
     mocks.list.mockResolvedValue({ data: [{ name: "system.pdf" }] });
-    const pdf = new Uint8Array(20_000); pdf.set([37, 80, 68, 70, 45]);
+    const pdf = new Uint8Array(20_000);
+    pdf.set([37, 80, 68, 70, 45]);
     mocks.download.mockResolvedValue({ data: { arrayBuffer: async () => pdf.buffer } });
     mocks.update.mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
   }
@@ -45,9 +46,20 @@ describe("study SMS dispatch", () => {
     prepare();
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, text: async () => "{}" });
     vi.stubGlobal("fetch", fetchMock);
-    expect(await send({ data: { code: "abcdefgh", origin: "https://conversation-compass-customer-trails.lovable.app" } })).toEqual({ ok: true });
+    expect(
+      await send({
+        data: {
+          code: "abcdefgh",
+          origin: "https://conversation-compass-customer-trails.lovable.app",
+        },
+      }),
+    ).toEqual({ ok: true });
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const p = JSON.parse((fetchMock.mock.calls[0]?.[1] as { body: string }).body) as { to: string; body: string; channel: string };
+    const p = JSON.parse((fetchMock.mock.calls[0]?.[1] as { body: string }).body) as {
+      to: string;
+      body: string;
+      channel: string;
+    };
     expect(p.to).toBe("+967773903901");
     expect(p.channel).toBe("sms");
     expect(p.body).toBe("شركة أكتس: ملف منظومتك جاهز\nhttps://acte.lovable.app/s/abcdefgh");
@@ -56,10 +68,12 @@ describe("study SMS dispatch", () => {
 
   it("never sends a link before the system PDF is uploaded", async () => {
     prepare();
-    mocks.list.mockResolvedValue({ data: [] });
+    mocks.download.mockResolvedValue({ data: null });
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    await expect(send({ data: { code: "abcdefgh", origin: "https://example.com" } })).rejects.toThrow();
+    await expect(
+      send({ data: { code: "abcdefgh", origin: "https://example.com" } }),
+    ).rejects.toThrow();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(mocks.update).not.toHaveBeenCalled();
   });
@@ -69,7 +83,9 @@ describe("study SMS dispatch", () => {
     mocks.download.mockResolvedValue({ data: { arrayBuffer: async () => new ArrayBuffer(50) } });
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    await expect(send({ data: { code: "abcdefgh", origin: "https://example.com" } })).rejects.toThrow();
+    await expect(
+      send({ data: { code: "abcdefgh", origin: "https://example.com" } }),
+    ).rejects.toThrow();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

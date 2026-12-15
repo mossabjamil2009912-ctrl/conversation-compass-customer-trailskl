@@ -27,5 +27,8 @@ export function fixVoiceText(s: string): string {
   let t = s;
   for (const [r, v] of NUMS) t = t.replace(r, v);
   for (const [r, v] of BRANDS) t = t.replace(r, v);
-  return t.replace(/[.。]+$/, "").replace(/\s+/g, " ").trim();
+  return t
+    .replace(/[.。]+$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }

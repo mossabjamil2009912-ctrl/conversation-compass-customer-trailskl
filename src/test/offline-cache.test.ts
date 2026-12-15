@@ -4,24 +4,40 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const store = new Map<string, unknown>();
 vi.mock("idb-keyval", () => ({
   get: async (k: string) => store.get(k),
-  set: async (k: string, v: unknown) => { store.set(k, v); },
+  set: async (k: string, v: unknown) => {
+    store.set(k, v);
+  },
   keys: async () => [...store.keys()],
-  delMany: async (ks: string[]) => { ks.forEach((k) => store.delete(k)); },
+  delMany: async (ks: string[]) => {
+    ks.forEach((k) => store.delete(k));
+  },
 }));
 
 import { clearQuerySnapshots, offlineQuery, snapshotTime } from "@/lib/offline-cache";
 
 const KEY = 'actes-snapshot:["orders"]';
-const setOnline = (v: boolean) => Object.defineProperty(navigator, "onLine", { value: v, configurable: true });
+const setOnline = (v: boolean) =>
+  Object.defineProperty(navigator, "onLine", { value: v, configurable: true });
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe("offlineQuery — النسخة المحفوظة على الجهاز", () => {
-  beforeEach(() => { store.clear(); setOnline(true); window.history.replaceState({}, "", "/"); });
+  beforeEach(() => {
+    store.clear();
+    setOnline(true);
+    window.history.replaceState({}, "", "/");
+  });
 
   it("bypass never returns an old catalog snapshot after a rejected live read", async () => {
     store.set('actes-snapshot:["catalog"]', { data: [{ key: "old" }], at: 1 });
     window.history.replaceState({}, "", "/?sw=off");
-    await expect(offlineQuery({ queryKey: ["catalog"], queryFn: async () => { throw new Error("غير مصرح"); } }).queryFn()).rejects.toThrow("غير مصرح");
+    await expect(
+      offlineQuery({
+        queryKey: ["catalog"],
+        queryFn: async () => {
+          throw new Error("غير مصرح");
+        },
+      }).queryFn(),
+    ).rejects.toThrow("غير مصرح");
   });
 
   it("bypass does not write new snapshots", async () => {
@@ -32,8 +48,10 @@ describe("offlineQuery — النسخة المحفوظة على الجهاز", (
   });
 
   it("cleanup preserves queued messages and unrelated data", async () => {
-    store.set(KEY, "stale"); store.set("actes-crm-cache", "stale");
-    store.set("actes-outbox", ["unsent"]); store.set("unrelated", "keep");
+    store.set(KEY, "stale");
+    store.set("actes-crm-cache", "stale");
+    store.set("actes-outbox", ["unsent"]);
+    store.set("unrelated", "keep");
     await clearQuerySnapshots();
     expect([...store.keys()]).toEqual(["actes-outbox", "unrelated"]);
   });
@@ -60,7 +78,12 @@ describe("offlineQuery — النسخة المحفوظة على الجهاز", (
     const ok = async () => [{ id: "saved" }];
     await offlineQuery({ queryKey: ["orders"], queryFn: ok }).queryFn();
     await flush();
-    const broken = offlineQuery({ queryKey: ["orders"], queryFn: async () => { throw new Error("fetch failed"); } });
+    const broken = offlineQuery({
+      queryKey: ["orders"],
+      queryFn: async () => {
+        throw new Error("fetch failed");
+      },
+    });
     expect(await broken.queryFn()).toEqual([{ id: "saved" }]);
   });
 

@@ -11,7 +11,10 @@ const code = workflow.nodes.find((n) => n.name === "State Machine")?.parameters.
 if (!code) throw new Error("Missing State Machine");
 const table = code.match(/var RES_TABLE\s*=\s*(.+);/m)?.[1];
 if (!table) throw new Error("Missing residential table");
-const botRows = new Function("SUNTECH_720_NAME", "SUNTECH_720_SPECS", `return ${table};`)("panel", []) as BotRow[];
+const botRows = new Function("SUNTECH_720_NAME", "SUNTECH_720_SPECS", `return ${table};`)(
+  "panel",
+  [],
+) as BotRow[];
 const numbers = (specs: string[], label: string) => {
   const line = specs.find((s) => s.startsWith(label));
   if (!line) throw new Error(`Missing ${label}`);

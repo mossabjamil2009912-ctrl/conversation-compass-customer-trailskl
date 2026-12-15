@@ -558,6 +558,28 @@ export type Database = {
           },
         ]
       }
+      catalog_sync_skips: {
+        Row: {
+          created_at: string
+          reason: string
+          source_id: string
+          source_rev: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          reason: string
+          source_id: string
+          source_rev?: string | null
+        }
+        Update: {
+          created_at?: string
+          reason?: string
+          source_id?: string
+          source_rev?: string | null
+        }
+        Relationships: []
+      }
       catalogs: {
         Row: {
           category_id: string | null
@@ -614,6 +636,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      customer_push_tokens: {
+        Row: {
+          created_at: string
+          id: string
+          phone: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          phone: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          phone?: string
+          token?: string
+        }
+        Relationships: []
       }
       customers: {
         Row: {
@@ -1070,40 +1114,137 @@ export type Database = {
       station_portal_links: {
         Row: {
           created_at: string
+          customer_phone: string
+          expires_at: string
           id: string
           payload: NonNullable<Json>
+          revoked_at: string | null
+          system_id: string
+          token_hash: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
-          id: string
+          customer_phone: string
+          expires_at: string
+          id?: string
           payload?: NonNullable<Json>
+          revoked_at?: string | null
+          system_id: string
+          token_hash: string
         }
         Update: {
           created_at?: string
+          customer_phone?: string
+          expires_at?: string
           id?: string
           payload?: NonNullable<Json>
+          revoked_at?: string | null
+          system_id?: string
+          token_hash?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "station_portal_links_system_id_fkey"
+            columns: ["system_id"]
+            isOneToOne: false
+            referencedRelation: "monitored_systems"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       station_reports: {
         Row: {
+          code: string
           created_at: string
+          expires_at: string
           id: string
           payload: NonNullable<Json>
+          snapshot: NonNullable<Json>
+          system_id: string
+          week_end: string
         }
         ComputedFields: never
         Insert: {
+          code: string
           created_at?: string
-          id: string
-          payload?: NonNullable<Json>
-        }
-        Update: {
-          created_at?: string
+          expires_at: string
           id?: string
           payload?: NonNullable<Json>
+          snapshot: NonNullable<Json>
+          system_id: string
+          week_end: string
         }
-        Relationships: []
+        Update: {
+          code?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          snapshot?: NonNullable<Json>
+          system_id?: string
+          week_end?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "station_reports_system_id_fkey"
+            columns: ["system_id"]
+            isOneToOne: false
+            referencedRelation: "monitored_systems"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      station_sms: {
+        Row: {
+          attempts: number
+          body: string
+          created_at: string
+          error: string | null
+          event_key: string
+          id: string
+          kind: string
+          next_attempt_at: string
+          phone: string
+          status: string
+          system_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          body: string
+          created_at?: string
+          error?: string | null
+          event_key: string
+          id?: string
+          kind: string
+          next_attempt_at?: string
+          phone: string
+          status?: string
+          system_id: string
+        }
+        Update: {
+          attempts?: number
+          body?: string
+          created_at?: string
+          error?: string | null
+          event_key?: string
+          id?: string
+          kind?: string
+          next_attempt_at?: string
+          phone?: string
+          status?: string
+          system_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "station_sms_system_id_fkey"
+            columns: ["system_id"]
+            isOneToOne: false
+            referencedRelation: "monitored_systems"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       study_sms: {
         Row: {
@@ -1139,6 +1280,28 @@ export type Database = {
           phone?: string
           send_after?: string | null
           status?: string
+        }
+        Relationships: []
+      }
+      support_devices: {
+        Row: {
+          created_at: string
+          device_id: string
+          name: string
+          phone: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_id: string
+          name: string
+          phone: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          name?: string
+          phone?: string
         }
         Relationships: []
       }
@@ -1205,6 +1368,134 @@ export type Database = {
           },
         ]
       }
+      system_alerts: {
+        Row: {
+          detail: string
+          id: string
+          kind: string
+          opened_at: string
+          resolved_at: string | null
+          system_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          detail?: string
+          id?: string
+          kind: string
+          opened_at?: string
+          resolved_at?: string | null
+          system_id: string
+        }
+        Update: {
+          detail?: string
+          id?: string
+          kind?: string
+          opened_at?: string
+          resolved_at?: string | null
+          system_id?: string
+        }
+        Relationships: []
+      }
+      system_daily: {
+        Row: {
+          day: string
+          empty_at: string | null
+          expected_kwh: number | null
+          pv_kwh: number
+          system_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          empty_at?: string | null
+          expected_kwh?: number | null
+          pv_kwh?: number
+          system_id: string
+        }
+        Update: {
+          day?: string
+          empty_at?: string | null
+          expected_kwh?: number | null
+          pv_kwh?: number
+          system_id?: string
+        }
+        Relationships: []
+      }
+      system_readings: {
+        Row: {
+          battery_kw: number | null
+          battery_v: number | null
+          day_pv_kwh: number | null
+          fault_codes: string[]
+          grid_kw: number | null
+          id: number
+          load_kw: number | null
+          pv_kw: number | null
+          soc: number | null
+          system_id: string
+          ts: string
+        }
+        ComputedFields: never
+        Insert: {
+          battery_kw?: number | null
+          battery_v?: number | null
+          day_pv_kwh?: number | null
+          fault_codes?: string[]
+          grid_kw?: number | null
+          id?: number
+          load_kw?: number | null
+          pv_kw?: number | null
+          soc?: number | null
+          system_id: string
+          ts: string
+        }
+        Update: {
+          battery_kw?: number | null
+          battery_v?: number | null
+          day_pv_kwh?: number | null
+          fault_codes?: string[]
+          grid_kw?: number | null
+          id?: number
+          load_kw?: number | null
+          pv_kw?: number | null
+          soc?: number | null
+          system_id?: string
+          ts?: string
+        }
+        Relationships: []
+      }
+      telemetry_poll_state: {
+        Row: {
+          id: string
+          last_polled_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          last_polled_at?: string
+        }
+        Update: {
+          id?: string
+          last_polled_at?: string
+        }
+        Relationships: []
+      }
+      telemetry_request_state: {
+        Row: {
+          key: string
+          next_allowed_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          next_allowed_at: string
+        }
+        Update: {
+          key?: string
+          next_allowed_at?: string
+        }
+        Relationships: []
+      }
       user_team: {
         Row: {
           active: boolean
@@ -1235,6 +1526,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      patch_noc_presentation: { Args: { patch: Json }; Returns: undefined }
+      reserve_telemetry_poll: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       search_catalog_chunks: {
         Args: { lim?: number; q: string }
         Returns: {

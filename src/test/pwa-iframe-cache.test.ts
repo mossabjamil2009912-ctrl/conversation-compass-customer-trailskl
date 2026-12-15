@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { clearAppCaches, isAppCacheName, isEmbeddedOrBypassed, registerOfflineWorker } from "@/lib/pwa";
+import {
+  clearAppCaches,
+  isAppCacheName,
+  isEmbeddedOrBypassed,
+  registerOfflineWorker,
+} from "@/lib/pwa";
 
 describe("pwa iframe & sw=off cache cleanup", () => {
   const scope = "https://conversation-compass-customer-trails.lovable.app/";
@@ -49,13 +54,20 @@ describe("pwa iframe & sw=off cache cleanup", () => {
     const mockSw = {
       getRegistrations: vi.fn(async () => [
         { active: { scriptURL: `${window.location.origin}/sw.js` }, unregister: unregisterApp },
-        { active: { scriptURL: `${window.location.origin}/firebase-messaging-sw.js` }, unregister: unregisterOther },
+        {
+          active: { scriptURL: `${window.location.origin}/firebase-messaging-sw.js` },
+          unregister: unregisterOther,
+        },
       ]),
       register: vi.fn(),
     };
     const deleted: string[] = [];
     const mockCaches = {
-      keys: vi.fn(async () => ["pages", `workbox-precache-v2-${window.location.origin}/`, "other-cache"]),
+      keys: vi.fn(async () => [
+        "pages",
+        `workbox-precache-v2-${window.location.origin}/`,
+        "other-cache",
+      ]),
       delete: vi.fn(async (name: string) => {
         deleted.push(name);
         return true;

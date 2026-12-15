@@ -2,16 +2,28 @@ const PW_KEY = "actes_pw";
 
 // Called only from client effects/events. Keep the existing storage key for installs.
 export function rememberedAdmin(): string | null {
-  try { return localStorage.getItem(PW_KEY); } catch { return null; }
+  try {
+    return localStorage.getItem(PW_KEY);
+  } catch {
+    return null;
+  }
 }
 
 export function rememberAccess(mode: "user" | "admin", password: string): void {
   if (mode !== "admin" || !password) return;
-  try { localStorage.setItem(PW_KEY, password); } catch { /* Storage can be unavailable. */ }
+  try {
+    localStorage.setItem(PW_KEY, password);
+  } catch {
+    /* Storage can be unavailable. */
+  }
 }
 
 export function forgetAdmin(): void {
-  try { localStorage.removeItem(PW_KEY); } catch { /* Storage can be unavailable. */ }
+  try {
+    localStorage.removeItem(PW_KEY);
+  } catch {
+    /* Storage can be unavailable. */
+  }
 }
 
 export async function enterRememberedAdmin(

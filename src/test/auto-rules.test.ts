@@ -8,12 +8,50 @@ const items: CatItem[] = [
   { ...base, key: "INV12", name: "إنفرتر 12 كيلو", price: 800, category: "inverters" },
   { ...base, key: "PV720", name: "لوح 720 وات", price: 100, category: "panels" },
   { ...base, key: "PV595", name: "لوح 595 وات", price: 90, category: "panels" },
-  { ...base, key: "SURGE", name: "مانعة صواعق", price: 40, category: "other", auto_rules: [{ ...emptyRule(), scope: "custom", type: "com", inv_kw: [50, 125], panel_keys: ["PV720"], panels_min: 40 }] },
-  { ...base, key: "RESONLY", name: "صنف سكني", price: 5, category: "other", auto_rules: [{ ...emptyRule(), scope: "res" }] },
-  { ...base, key: "PERPV", name: "مشبك", price: 1, category: "other", auto_rules: [{ ...emptyRule(), scope: "all", qty_mode: "per_panels", per: 10 }] },
+  {
+    ...base,
+    key: "SURGE",
+    name: "مانعة صواعق",
+    price: 40,
+    category: "other",
+    auto_rules: [
+      {
+        ...emptyRule(),
+        scope: "custom",
+        type: "com",
+        inv_kw: [50, 125],
+        panel_keys: ["PV720"],
+        panels_min: 40,
+      },
+    ],
+  },
+  {
+    ...base,
+    key: "RESONLY",
+    name: "صنف سكني",
+    price: 5,
+    category: "other",
+    auto_rules: [{ ...emptyRule(), scope: "res" }],
+  },
+  {
+    ...base,
+    key: "PERPV",
+    name: "مشبك",
+    price: 1,
+    category: "other",
+    auto_rules: [{ ...emptyRule(), scope: "all", qty_mode: "per_panels", per: 10 }],
+  },
 ];
-const L = (key: string, qty = 1): QLine => ({ key, name: key, unit: null, price: 1, qty, specs: [] });
-const run = (lines: QLine[], type: "res" | "com" | null = null) => applyAutoRules(lines, items, () => null, type);
+const L = (key: string, qty = 1): QLine => ({
+  key,
+  name: key,
+  unit: null,
+  price: 1,
+  qty,
+  specs: [],
+});
+const run = (lines: QLine[], type: "res" | "com" | null = null) =>
+  applyAutoRules(lines, items, () => null, type);
 const keys = (ls: QLine[]) => ls.filter((l) => l.auto).map((l) => l.key);
 
 describe("auto-add rules", () => {

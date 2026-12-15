@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getFrontendUrl } from "@/lib/crm.functions";
-import { DEFAULT_FRONTEND_URL, LEGACY_FRONTEND_HOSTS } from "@/lib/server-url-rules";
+import { DEFAULT_FRONTEND_URL, LEGACY_FRONTEND_HOSTS, resolveFrontendUrl } from "@/lib/server-url-rules";
 
 const LS = "actes_frontend_url";
 const MOVED = "moved";
@@ -20,7 +20,10 @@ export function FrontendRedirect() {
     if (u.searchParams.get(MOVED) !== "1") return;
     u.searchParams.delete(MOVED);
     history.replaceState(null, "", u.toString());
-    const onBip = (e: Event) => { e.preventDefault(); setInstall(e as BIP); };
+    const onBip = (e: Event) => {
+      e.preventDefault();
+      setInstall(e as BIP);
+    };
     window.addEventListener("beforeinstallprompt", onBip);
     return () => window.removeEventListener("beforeinstallprompt", onBip);
   }, []);
@@ -35,13 +38,21 @@ export function FrontendRedirect() {
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const go = (url: string) => {
       let to: URL;
-      try { to = new URL(url); } catch { return; }
-      if (LEGACY_FRONTEND_HOSTS.includes(to.host)) to = new URL(DEFAULT_FRONTEND_URL);
+      try {
+        to = new URL(resolveFrontendUrl(url));
+      } catch {
+        return;
+      }
       if (to.host === here || started === to.origin) return;
-      const dest = new URL(to.origin + window.location.pathname + window.location.search + window.location.hash);
+      const dest = new URL(
+        to.origin + window.location.pathname + window.location.search + window.location.hash,
+      );
       dest.searchParams.set(MOVED, "1");
       const leave = () => window.location.replace(dest.toString());
-      if (!navigator.onLine) { leave(); return; } // the new link may already be on the device
+      if (!navigator.onLine) {
+        leave();
+        return;
+      } // the new link may already be on the device
       started = to.origin;
       setTarget(to.origin);
       setProgress(5);
@@ -52,7 +63,11 @@ export function FrontendRedirect() {
       frame.src = to.origin + "/";
       frame.onload = () => {
         // Give the new link a moment to store its offline copy, then switch.
-        setTimeout(() => { clearInterval(tick); setProgress(100); setTimeout(leave, 400); }, 3000);
+        setTimeout(() => {
+          clearInterval(tick);
+          setProgress(100);
+          setTimeout(leave, 400);
+        }, 3000);
       };
       document.body.appendChild(frame);
       timeout = setTimeout(leave, 20000);
@@ -62,45 +77,74 @@ export function FrontendRedirect() {
     else if (legacy) go(DEFAULT_FRONTEND_URL);
     const check = () => {
       if (!navigator.onLine) return;
-      getFrontendUrl().then(({ url }) => {
-        if (url === DEFAULT_FRONTEND_URL) localStorage.removeItem(LS); else localStorage.setItem(LS, url);
-        go(url);
-      }).catch(() => {});
+      getFrontendUrl()
+        .then(({ url }) => {
+          if (url === DEFAULT_FRONTEND_URL) localStorage.removeItem(LS);
+          else localStorage.setItem(LS, url);
+          go(url);
+        })
+        .catch(() => {});
     };
     check();
     const id = setInterval(check, 60_000);
-    const onVis = () => { if (document.visibilityState === "visible") check(); };
+    const onVis = () => {
+      if (document.visibilityState === "visible") check();
+    };
     const onChanged = (e: Event) => {
       const url = (e as CustomEvent<string>).detail;
-      if (url === DEFAULT_FRONTEND_URL) localStorage.removeItem(LS); else localStorage.setItem(LS, url);
+      if (url === DEFAULT_FRONTEND_URL) localStorage.removeItem(LS);
+      else localStorage.setItem(LS, url);
       go(url);
     };
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("actes-frontend-changed", onChanged);
     return () => {
-      clearInterval(id); clearInterval(tick); clearTimeout(timeout); frame?.remove();
+      clearInterval(id);
+      clearInterval(tick);
+      clearTimeout(timeout);
+      frame?.remove();
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("actes-frontend-changed", onChanged);
     };
   }, []);
 
-  if (target) return (
-    <div dir="rtl" className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-ink p-6 text-center text-ink-foreground">
-      <img src="/icon-192.png" alt="ACTES" className="h-24 w-24 rounded-2xl" />
-      <p className="text-lg font-bold">جارٍ تنزيل التطبيق من الرابط الجديد</p>
-      <p dir="ltr" className="font-mono text-xs opacity-70">{target}</p>
-      <div className="h-2 w-64 overflow-hidden rounded-full bg-ink-foreground/20">
-        <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+  if (target)
+    return (
+      <div
+        dir="rtl"
+        className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-ink p-6 text-center text-ink-foreground"
+      >
+        <img src="/__l5e/assets-v1/06d60214-4284-43ff-8017-cbd8e3a33811/icon-192.png" alt="ACTES" className="h-24 w-24 rounded-2xl" />
+        <p className="text-lg font-bold">جارٍ تنزيل التطبيق من الرابط الجديد</p>
+        <p dir="ltr" className="font-mono text-xs opacity-70">
+          {target}
+        </p>
+        <div className="h-2 w-64 overflow-hidden rounded-full bg-ink-foreground/20">
+          <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+        </div>
+        <p className="text-sm opacity-70">{progress}%</p>
       </div>
-      <p className="text-sm opacity-70">{progress}%</p>
-    </div>
-  );
-  if (install) return (
-    <div dir="rtl" className="fixed inset-x-0 bottom-0 z-[60] flex items-center justify-center gap-3 bg-primary px-3 py-2 text-sm text-primary-foreground">
-      ثبّت التطبيق من الرابط الجديد على هذا الجهاز
-      <button onClick={() => { void install.prompt(); setInstall(null); }} className="rounded bg-primary-foreground px-2 py-0.5 font-semibold text-primary">تثبيت</button>
-      <button onClick={() => setInstall(null)} className="opacity-80">لاحقاً</button>
-    </div>
-  );
+    );
+  if (install)
+    return (
+      <div
+        dir="rtl"
+        className="fixed inset-x-0 bottom-0 z-[60] flex items-center justify-center gap-3 bg-primary px-3 py-2 text-sm text-primary-foreground"
+      >
+        ثبّت التطبيق من الرابط الجديد على هذا الجهاز
+        <button
+          onClick={() => {
+            void install.prompt();
+            setInstall(null);
+          }}
+          className="rounded bg-primary-foreground px-2 py-0.5 font-semibold text-primary"
+        >
+          تثبيت
+        </button>
+        <button onClick={() => setInstall(null)} className="opacity-80">
+          لاحقاً
+        </button>
+      </div>
+    );
   return null;
 }

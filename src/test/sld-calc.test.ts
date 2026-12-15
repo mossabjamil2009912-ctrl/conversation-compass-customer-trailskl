@@ -24,7 +24,12 @@ describe("SLD sizing", () => {
 import { design as designBat } from "@/lib/sld-calc";
 describe("SLD battery from the quote", () => {
   it("uses the quote's battery count and size, not a 5 kWh guess", () => {
-    const d = designBat({ kw: 12, invCount: 2, three: false, panels: 18, panelW: 720, batKwh: 54 }, 3);
-    expect(d.batCount).toBe(3); expect(d.batModule).toBe(18); expect(d.batKwh).toBe(54);
+    const d = designBat(
+      { kw: 12, invCount: 2, three: false, panels: 18, panelW: 720, batKwh: 54 },
+      3,
+    );
+    expect(d.batCount).toBe(3);
+    expect(d.batModule).toBe(18);
+    expect(d.batKwh).toBe(54);
   });
 });

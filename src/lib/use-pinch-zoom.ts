@@ -33,7 +33,11 @@ export function usePinchZoom({ min = 1, max = 5, initial = 1, doubleTapZoom }: O
     const z = zoomRef.current;
     const clamped = clampZoom(next, boundsRef.current.min, boundsRef.current.max);
     if (clamped === z) return;
-    if (!sc) { zoomRef.current = clamped; setZoomState(clamped); return; }
+    if (!sc) {
+      zoomRef.current = clamped;
+      setZoomState(clamped);
+      return;
+    }
     const r = sc.getBoundingClientRect();
     const px = (cx ?? r.left + r.width / 2) - r.left;
     const py = (cy ?? r.top + r.height / 2) - r.top;
@@ -61,8 +65,11 @@ export function usePinchZoom({ min = 1, max = 5, initial = 1, doubleTapZoom }: O
       zoomAtRef.current(zoomRef.current * Math.exp(-dy * 0.002), e.clientX, e.clientY);
     };
     let start: { d: number; z: number } | null = null;
-    const dist = (t: TouchList) => Math.hypot(t[0]!.clientX - t[1]!.clientX, t[0]!.clientY - t[1]!.clientY);
-    const onStart = (e: TouchEvent) => { if (e.touches.length === 2) start = { d: dist(e.touches), z: zoomRef.current }; };
+    const dist = (t: TouchList) =>
+      Math.hypot(t[0]!.clientX - t[1]!.clientX, t[0]!.clientY - t[1]!.clientY);
+    const onStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) start = { d: dist(e.touches), z: zoomRef.current };
+    };
     const onMove = (e: TouchEvent) => {
       if (e.touches.length !== 2 || !start) return;
       e.preventDefault();
@@ -70,7 +77,9 @@ export function usePinchZoom({ min = 1, max = 5, initial = 1, doubleTapZoom }: O
       const cy = (e.touches[0]!.clientY + e.touches[1]!.clientY) / 2;
       zoomAtRef.current((start.z * dist(e.touches)) / start.d, cx, cy);
     };
-    const onEnd = (e: TouchEvent) => { if (e.touches.length < 2) start = null; };
+    const onEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) start = null;
+    };
     let drag: { x: number; y: number; l: number; t: number } | null = null;
     const onDown = (e: MouseEvent) => {
       if (e.button === 0 && !(e.target as HTMLElement).closest("button")) {
@@ -82,10 +91,16 @@ export function usePinchZoom({ min = 1, max = 5, initial = 1, doubleTapZoom }: O
       sc.scrollLeft = drag.l - (e.clientX - drag.x);
       sc.scrollTop = drag.t - (e.clientY - drag.y);
     };
-    const onUp = () => { drag = null; };
+    const onUp = () => {
+      drag = null;
+    };
     const onDbl = (e: MouseEvent) => {
       if ((e.target as HTMLElement).closest("button")) return;
-      const target = dblRef.current ? dblRef.current(zoomRef.current) : (zoomRef.current > 1 ? 1 : 2.5);
+      const target = dblRef.current
+        ? dblRef.current(zoomRef.current)
+        : zoomRef.current > 1
+          ? 1
+          : 2.5;
       zoomAtRef.current(target, e.clientX, e.clientY);
     };
     sc.addEventListener("wheel", onWheel, { passive: false });

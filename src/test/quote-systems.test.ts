@@ -2,14 +2,21 @@ import { describe, expect, it } from "vitest";
 import { SYS_PICK, isSoon, soonNotice } from "@/lib/quote-systems";
 
 describe("systems offered on the quote screen", () => {
-  it("lists the four systems vertically in the owner's order and labels", () => {
-    expect(SYS_PICK.map((s) => s.k)).toEqual(["res", "com", "ind", "agr"]);
-    expect(SYS_PICK.map((s) => s.label)).toEqual(["النظام السكني", "النظام التجاري", "النظام الصناعي", "النظام الزراعي"]);
+  it("lists the five systems vertically in the owner's order and labels", () => {
+    expect(SYS_PICK.map((s) => s.k)).toEqual(["res", "com", "ind", "agr", "med"]);
+    expect(SYS_PICK.map((s) => s.label)).toEqual([
+      "النظام السكني",
+      "النظام التجاري",
+      "النظام الصناعي",
+      "النظام الزراعي",
+      "النظام الصحي",
+    ]);
   });
 
   it("keeps the residential and commercial systems live", () => {
     expect(isSoon("res")).toBe(false);
     expect(isSoon("com")).toBe(false);
+    expect(isSoon("med")).toBe(false);
   });
 
   it("opens the industrial and agricultural systems as under preparation", () => {

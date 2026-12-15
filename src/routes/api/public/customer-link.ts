@@ -8,9 +8,14 @@ export const Route = createFileRoute("/api/public/customer-link")({
       POST: async ({ request }) => {
         const got = Buffer.from(request.headers.get("x-bot-secret") ?? "");
         const exp = Buffer.from(process.env["BOT_INGEST_SECRET"] ?? "");
-        if (!exp.length || got.length !== exp.length || !timingSafeEqual(got, exp)) return new Response("Unauthorized", { status: 401 });
+        if (!exp.length || got.length !== exp.length || !timingSafeEqual(got, exp))
+          return new Response("Unauthorized", { status: 401 });
         let raw: { phone?: unknown };
-        try { raw = await request.json(); } catch { return new Response("Bad JSON", { status: 400 }); }
+        try {
+          raw = await request.json();
+        } catch {
+          return new Response("Bad JSON", { status: 400 });
+        }
         const { normalizeYemeniPhone } = await import("@/lib/study-sms");
         const phone = normalizeYemeniPhone(String(raw.phone ?? ""));
         if (!phone) return Response.json({ error: "invalid phone" }, { status: 400 });

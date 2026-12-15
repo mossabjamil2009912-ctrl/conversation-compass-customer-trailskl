@@ -2,8 +2,19 @@ import { describe, it, expect } from "vitest";
 import { ruleQty, ruleMatches, emptyRule, type QuoteCtx } from "@/lib/auto-rules";
 
 // MC4: one set per string (9 panels per string) for 8/12/16/20 kW systems.
-const rule = { ...emptyRule(), scope: "custom" as const, inv_kw: [8, 12, 16, 20], qty_mode: "per_panels" as const, per: 9 };
-const ctx = (inv: number, panels: number): QuoteCtx => ({ type: "res", inv: [inv], bat: [], panels: [{ key: "PV_SUNTECH_720", qty: panels }] });
+const rule = {
+  ...emptyRule(),
+  scope: "custom" as const,
+  inv_kw: [8, 12, 16, 20],
+  qty_mode: "per_panels" as const,
+  per: 9,
+};
+const ctx = (inv: number, panels: number): QuoteCtx => ({
+  type: "res",
+  inv: [inv],
+  bat: [],
+  panels: [{ key: "PV_SUNTECH_720", qty: panels }],
+});
 
 describe("MC4 per string", () => {
   it("8 kW, 8 panels → 1 set", () => expect(ruleQty(rule, ctx(8, 8))).toBe(1));

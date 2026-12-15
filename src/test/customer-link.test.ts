@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { parseVisibility, toggleHidden, visId } from "@/lib/customer-link";
-import { makeCustomerToken, readCustomerToken, validCustomerSettingsPassword } from "@/lib/customer-link.server";
+import {
+  makeCustomerToken,
+  readCustomerToken,
+  validCustomerSettingsPassword,
+} from "@/lib/customer-link.server";
 
 describe("customer link", () => {
   it("unticking hides an item and ticking shows it again", () => {

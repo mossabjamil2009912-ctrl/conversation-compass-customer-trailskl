@@ -7,13 +7,23 @@ export function normPhone(raw: string): string {
 }
 
 export function normName(raw: string): string {
-  return raw.trim().replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").toLowerCase();
+  return raw
+    .trim()
+    .replace(/[\u064B-\u065F\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/\s+/g, " ")
+    .toLowerCase();
 }
 
 export type TeamMember = { id: string; name: string; phone: string; active: boolean };
 
 export function matchMember(members: TeamMember[], name: string, phone: string): TeamMember | null {
-  const p = normPhone(phone), n = normName(name);
+  const p = normPhone(phone),
+    n = normName(name);
   if (!p || !n) return null;
-  return members.find((m) => m.active && normPhone(m.phone) === p && normName(m.name) === n) ?? null;
+  return (
+    members.find((m) => m.active && normPhone(m.phone) === p && normName(m.name) === n) ?? null
+  );
 }

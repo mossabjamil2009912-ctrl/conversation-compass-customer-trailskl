@@ -4,7 +4,15 @@ import type { SiteData } from "@/lib/pvsyst-calc";
 
 /** Site weather for a user-mode PVsyst study (PVGIS), falling back to the Sanaa reference data. */
 export const getStudySite = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ city: z.string().max(20), tilt: z.number().min(0).max(60), dir: z.enum(["s", "n", "e", "w", "ns", "ew"]) }).parse(d))
+  .inputValidator((d) =>
+    z
+      .object({
+        city: z.string().max(20),
+        tilt: z.number().min(0).max(60),
+        dir: z.enum(["s", "n", "e", "w", "ns", "ew"]),
+      })
+      .parse(d),
+  )
   .handler(async ({ data }): Promise<SiteData> => {
     const { quoteSession } = await import("./quote-access.server");
     const session = await quoteSession(process.env["QUOTE_SESSION_SECRET"]);

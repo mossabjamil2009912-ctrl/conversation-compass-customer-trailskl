@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
+import { authenticateCronRequest } from "@/lib/import-cron-auth.server";
 
 // Daily backup: copies every app table as JSON into the private GitHub repo below.
 // The scheduler cancels a request after a few seconds, so each run writes its tables
@@ -83,7 +83,9 @@ export const Route = createFileRoute("/api/public/jobs/github-backup")({
         // Count first, then read every 1000-row page in parallel (keeps the run short).
         const readTable = async (table: string) => {
           const t = table as "customers";
-          const { count, error } = await supabaseAdmin.from(t).select("*", { count: "exact", head: true });
+          const { count, error } = await supabaseAdmin
+            .from(t)
+            .select("*", { count: "exact", head: true });
           if (error) throw new Error(`${table}: ${error.message}`);
           const pages = Math.max(1, Math.ceil((count ?? 0) / 1000));
           const parts = await Promise.all(
@@ -121,15 +123,27 @@ export const Route = createFileRoute("/api/public/jobs/github-backup")({
           method: "POST",
           body: JSON.stringify({
             base_tree: baseTree,
-            tree: files.map((f) => ({ path: `data/backup/${f.table}.json`, mode: "100644", type: "blob", sha: f.sha })),
+            tree: files.map((f) => ({
+              path: `data/backup/${f.table}.json`,
+              mode: "100644",
+              type: "blob",
+              sha: f.sha,
+            })),
           }),
         });
         const summary = files.map((f) => `${f.table} (${f.count})`).join("، ");
         const commit = await gh("git/commits", {
           method: "POST",
-          body: JSON.stringify({ message: `نسخة ${date}: ${summary}`, tree: tree.sha, parents: [parent] }),
+          body: JSON.stringify({
+            message: `نسخة ${date}: ${summary}`,
+            tree: tree.sha,
+            parents: [parent],
+          }),
         });
-        await gh("git/refs/heads/main", { method: "PATCH", body: JSON.stringify({ sha: commit.sha }) });
+        await gh("git/refs/heads/main", {
+          method: "PATCH",
+          body: JSON.stringify({ sha: commit.sha }),
+        });
 
         return Response.json({
           success: true,

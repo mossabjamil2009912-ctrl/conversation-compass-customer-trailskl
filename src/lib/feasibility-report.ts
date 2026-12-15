@@ -1,11 +1,23 @@
 // Printable 4-page executive RTL HTML feasibility study matching the ACTES reference layout.
 import { FEAS, type Feas } from "@/lib/feasibility-calc";
 import { simulateDay, type DaySim } from "@/lib/feasibility-day";
-import { cashFlowBarChart, coverage24Chart, pvVsLoadChart, socChart } from "@/lib/feasibility-charts";
+import {
+  cashFlowBarChart,
+  coverage24Chart,
+  pvVsLoadChart,
+  socChart,
+} from "@/lib/feasibility-charts";
 import { LOGO_B64 } from "@/lib/report-assets/logo";
 
-const esc = (s: string) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-const n = (v: number | null | undefined, d = 0) => v == null || !Number.isFinite(v) ? "—" : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const esc = (s: string) =>
+  String(s ?? "").replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!,
+  );
+const n = (v: number | null | undefined, d = 0) =>
+  v == null || !Number.isFinite(v)
+    ? "—"
+    : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 export type EquipRow = { component: string; qtyPower: string; spec: string };
 export type FeasMeta = {
@@ -104,7 +116,8 @@ export function feasibilityHtml(f: Feas, m: FeasMeta, date = new Date()) {
   const logo = `data:image/png;base64,${LOGO_B64}`;
   const year = date.getFullYear();
   const ds = `${year}/${date.getMonth() + 1}/${date.getDate()}`;
-  const day = m.day ?? simulateDay({ dailyPvKwh: f.annualKwh / 365, batKwh: m.batKwh, invKw: m.invKw });
+  const day =
+    m.day ?? simulateDay({ dailyPvKwh: f.annualKwh / 365, batKwh: m.batKwh, invKw: m.invKw });
 
   const pbMoText = f.paybackMonths != null ? `${n(f.paybackMonths, 1)} شهراً` : "—";
   const cleanPct = Math.round(day.cleanPct);
@@ -120,38 +133,64 @@ export function feasibilityHtml(f: Feas, m: FeasMeta, date = new Date()) {
   const annualCostProp = Math.max(0, annualCostBase - f.annualSaving);
 
   const topbar = `<div class="topbar"><div class="brand"><img src="${logo}" alt="ACTES" /><span>ENERGY SYSTEMS &amp; SOLUTIONS</span></div><span class="pill"><i></i>دراسة جدوى تنفيذية</span></div>`;
-  const footer = (p: number) => `<div class="foot"><span>${esc(m.reference)}</span><span>${ds}</span><span>صفحة ${p} من 4</span></div>`;
+  const footer = (p: number) =>
+    `<div class="foot"><span>${esc(m.reference)}</span><span>${ds}</span><span>صفحة ${p} من 4</span></div>`;
   const secHead = (eyebrow: string, title: string, sub = "") =>
     `<div class="sec-h"><div><div class="eyebrow">${esc(eyebrow)}</div><h3>${esc(title)}</h3></div>${sub ? `<div class="sub">${esc(sub)}</div>` : ""}</div>`;
 
   // Page 1: Sensitivity 5-row table
   const sensRows = f.dieselScenarios
-    .map((s) => `<tr${s.isBase ? ' class="hl"' : ""}><td>$${n(s.dieselPrice, 3)}${s.isBase ? " (الحالي)" : ""}</td><td class="num">$${n(s.annualSaving)}</td><td class="num">${s.paybackMonths != null ? `${n(s.paybackMonths, 1)} شهراً` : "—"}</td><td class="num">$${n(s.net5y)}</td></tr>`)
+    .map(
+      (s) =>
+        `<tr${s.isBase ? ' class="hl"' : ""}><td>$${n(s.dieselPrice, 3)}${s.isBase ? " (الحالي)" : ""}</td><td class="num">$${n(s.annualSaving)}</td><td class="num">${s.paybackMonths != null ? `${n(s.paybackMonths, 1)} شهراً` : "—"}</td><td class="num">$${n(s.net5y)}</td></tr>`,
+    )
     .join("");
 
   // Page 2: 24-hour load grid
   const peakThresh = day.peakLoad > 0 ? day.peakLoad * 0.85 : Infinity;
   const hourCells = day.load
     .map((kw, h) => {
-      const from = String(h).padStart(2, "0"), to = String((h + 1) % 24).padStart(2, "0");
+      const from = String(h).padStart(2, "0"),
+        to = String((h + 1) % 24).padStart(2, "0");
       const cls = kw >= peakThresh ? "h-cell peak" : kw <= 0.01 ? "h-cell zero" : "h-cell";
       return `<div class="${cls}"><span>${from}:00–${to}:00</span><b>${n(kw, 1)} kW</b></div>`;
     })
     .join("");
 
   // Page 2: Equipment rows
-  const equipRows: EquipRow[] = m.equipment && m.equipment.length > 0
-    ? m.equipment
-    : [
-        { component: "الألواح الشمسية", qtyPower: `${m.panels ? `${n(m.panels)} لوح — ` : ""}${n(m.kwp, 2)} kWp`, spec: m.panelLabel || "ألواح شمسية عالية الكفاءة Tier-1" },
-        { component: "الإنفرترات الهجينة", qtyPower: m.invName || `${n(m.invKw, 1)} kW`, spec: "تحويل نقي Pure Sine، تتبع MPPT متعدد، حماية من الغبار والرطوبة، مراقبة عن بعد" },
-        ...(m.batKwh > 0 ? [{ component: "سعة التخزين", qtyPower: `${m.batName ? `${m.batName} — ` : ""}${n(m.batKwh)} kWh`, spec: "كيمياء LiFePO4 آمنة، عمق تفريغ 90%، نظام إدارة بطاريات BMS ذكي" }] : []),
-      ];
+  const equipRows: EquipRow[] =
+    m.equipment && m.equipment.length > 0
+      ? m.equipment
+      : [
+          {
+            component: "الألواح الشمسية",
+            qtyPower: `${m.panels ? `${n(m.panels)} لوح — ` : ""}${n(m.kwp, 2)} kWp`,
+            spec: m.panelLabel || "ألواح شمسية عالية الكفاءة Tier-1",
+          },
+          {
+            component: "الإنفرترات الهجينة",
+            qtyPower: m.invName || `${n(m.invKw, 1)} kW`,
+            spec: "تحويل نقي Pure Sine، تتبع MPPT متعدد، حماية من الغبار والرطوبة، مراقبة عن بعد",
+          },
+          ...(m.batKwh > 0
+            ? [
+                {
+                  component: "سعة التخزين",
+                  qtyPower: `${m.batName ? `${m.batName} — ` : ""}${n(m.batKwh)} kWh`,
+                  spec: "كيمياء LiFePO4 آمنة، عمق تفريغ 90%، نظام إدارة بطاريات BMS ذكي",
+                },
+              ]
+            : []),
+        ];
   const equipHtml = equipRows
-    .map((r) => `<tr><td><b>${esc(r.component)}</b></td><td>${esc(r.qtyPower)}</td><td>${esc(r.spec)}</td></tr>`)
+    .map(
+      (r) =>
+        `<tr><td><b>${esc(r.component)}</b></td><td>${esc(r.qtyPower)}</td><td>${esc(r.spec)}</td></tr>`,
+    )
     .join("");
 
-  const panelArea = m.areaM2 && m.areaM2 > 0 ? m.areaM2 : (m.panels ? Math.round(m.panels * 3.11) : 0);
+  const panelArea =
+    m.areaM2 && m.areaM2 > 0 ? m.areaM2 : m.panels ? Math.round(m.panels * 3.11) : 0;
   const groundArea = panelArea > 0 ? Math.round(panelArea / ((m.gcrPct ?? 65) / 100)) : 0;
   const weightTons = m.panels ? (m.panels * ((m.panelW ?? 720) >= 700 ? 37.5 : 32)) / 1000 : 0;
   const roofLoad = panelArea > 0 && weightTons > 0 ? (weightTons * 1000) / panelArea : 0;
@@ -232,12 +271,16 @@ export function feasibilityHtml(f: Feas, m: FeasMeta, date = new Date()) {
     <thead><tr><th>المكوّن</th><th>الكمية / القدرة</th><th>المواصفة الفنية</th></tr></thead>
     <tbody>${equipHtml}</tbody>
   </table>
-  ${panelArea > 0 ? `<div class="mini-grid">
+  ${
+    panelArea > 0
+      ? `<div class="mini-grid">
     <div class="mini"><span>المساحة الإجمالية المطلوبة</span><b>~ ${n(groundArea)} م²</b></div>
     <div class="mini"><span>مساحة الألواح الصافية</span><b>~ ${n(panelArea)} م²</b></div>
     <div class="mini"><span>وزن الألواح التقديري</span><b>~ ${n(weightTons, 1)} طن</b></div>
     <div class="mini"><span>الحمل على السطح</span><b>~ ${n(roofLoad, 1)} كجم/م²</b></div>
-  </div>` : ""}
+  </div>`
+      : ""
+  }
   ${footer(2)}
 </div>
 

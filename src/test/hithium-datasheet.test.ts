@@ -11,8 +11,9 @@ if (!code) throw new Error("Missing State Machine");
 const start = code.indexOf("function szStorF()");
 const end = code.indexOf("function szStorCap()", start);
 if (start < 0 || end < 0) throw new Error("Missing storage defaults");
-const botStorage = new Function("ACTES_F", `${code.slice(start, end)}; return szStorF();`) as
-  (f: { cabKwh?: number }) => { cab: number };
+const botStorage = new Function("ACTES_F", `${code.slice(start, end)}; return szStorF();`) as (f: {
+  cabKwh?: number;
+}) => { cab: number };
 
 describe("Hithium model-matched datasheets", () => {
   it("112C uses 112.5 kWh in both app and bot", () => {

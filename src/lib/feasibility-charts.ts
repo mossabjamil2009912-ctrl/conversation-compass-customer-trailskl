@@ -11,18 +11,22 @@ const niceMax = (v: number) => {
   if (v <= 0) return 100;
   const exp = 10 ** Math.floor(Math.log10(v));
   const norm = v / exp;
-  const step = norm <= 1.5 ? 1.5 : norm <= 2 ? 2 : norm <= 3 ? 3 : norm <= 5 ? 5 : norm <= 6 ? 6 : 10;
+  const step =
+    norm <= 1.5 ? 1.5 : norm <= 2 ? 2 : norm <= 3 ? 3 : norm <= 5 ? 5 : norm <= 6 ? 6 : 10;
   return step * exp;
 };
 
 /** Page 3 — 10-year cumulative cash flow bar + trendline chart with payback marker. */
 export function cashFlowBarChart(f: Feas) {
-  const W = 720, H = 225, P = { t: 18, r: 22, b: 30, l: 68 };
+  const W = 720,
+    H = 225,
+    P = { t: 18, r: 22, b: 30, l: 68 };
   const pts = [-f.capex, ...f.flow.slice(0, 10).map((y) => y.cumulative)];
   const maxV = Math.max(...pts, 1000);
   const minV = Math.min(...pts, 0);
   const range = Math.max(1, maxV - minV);
-  const plotW = W - P.l - P.r, plotH = H - P.t - P.b;
+  const plotW = W - P.l - P.r,
+    plotH = H - P.t - P.b;
   const Y = (v: number) => P.t + plotH * (1 - (v - minV) / range);
   const zeroY = Y(0);
   const step = plotW / pts.length;
@@ -33,8 +37,10 @@ export function cashFlowBarChart(f: Feas) {
   const grid = yTicks
     .map((v) => {
       const y = Y(v);
-      return `<line x1="${P.l}" y1="${y}" x2="${W - P.r}" y2="${y}" stroke="${v === 0 ? "#374151" : "#e5e7eb"}" stroke-width="${v === 0 ? 1.2 : 0.8}"/>` +
-        `<text x="${P.l - 8}" y="${y + 3}" text-anchor="end" font-size="9" fill="#6b7280" direction="ltr" unicode-bidi="isolate">${fmtK(v)}</text>`;
+      return (
+        `<line x1="${P.l}" y1="${y}" x2="${W - P.r}" y2="${y}" stroke="${v === 0 ? "#374151" : "#e5e7eb"}" stroke-width="${v === 0 ? 1.2 : 0.8}"/>` +
+        `<text x="${P.l - 8}" y="${y + 3}" text-anchor="end" font-size="9" fill="#6b7280" direction="ltr" unicode-bidi="isolate">${fmtK(v)}</text>`
+      );
     })
     .join("");
 
@@ -43,8 +49,10 @@ export function cashFlowBarChart(f: Feas) {
       const yTop = v >= 0 ? Y(v) : zeroY;
       const h = Math.max(1, Math.abs(Y(v) - zeroY));
       const fill = v >= 0 ? "#1b8a4c" : "#c81e1e";
-      return `<rect x="${cx(i) - barW / 2}" y="${yTop}" width="${barW}" height="${h}" rx="2" fill="${fill}"/>` +
-        `<text x="${cx(i)}" y="${H - 12}" text-anchor="middle" font-size="9" fill="#4b5563">${i}</text>`;
+      return (
+        `<rect x="${cx(i) - barW / 2}" y="${yTop}" width="${barW}" height="${h}" rx="2" fill="${fill}"/>` +
+        `<text x="${cx(i)}" y="${H - 12}" text-anchor="middle" font-size="9" fill="#4b5563">${i}</text>`
+      );
     })
     .join("");
 
@@ -55,8 +63,10 @@ export function cashFlowBarChart(f: Feas) {
       ? (() => {
           const x = cx(0) + pbY * step;
           const mo = f.paybackMonths != null ? f.paybackMonths.toFixed(1) : (pbY * 12).toFixed(1);
-          return `<line x1="${x}" y1="${P.t}" x2="${x}" y2="${H - P.b}" stroke="#166534" stroke-width="1.3" stroke-dasharray="4 3"/>` +
-            `<text x="${Math.min(x + 6, W - 110)}" y="${P.t + 12}" font-size="9.5" font-weight="700" fill="#166534">Payback ${mo} mo</text>`;
+          return (
+            `<line x1="${x}" y1="${P.t}" x2="${x}" y2="${H - P.b}" stroke="#166534" stroke-width="1.3" stroke-dasharray="4 3"/>` +
+            `<text x="${Math.min(x + 6, W - 110)}" y="${P.t + 12}" font-size="9.5" font-weight="700" fill="#166534">Payback ${mo} mo</text>`
+          );
         })()
       : "";
 
@@ -80,8 +90,11 @@ function stepPath(vals: number[], X: (h: number) => number, Y: (v: number) => nu
 
 /** Page 4 — Section 07: 24-hour stacked load coverage (Solar + Battery + Generator + Load outline). */
 export function coverage24Chart(d: DaySim) {
-  const W = 720, H = 195, P = { t: 14, r: 16, b: 26, l: 48 };
-  const plotW = W - P.l - P.r, plotH = H - P.t - P.b;
+  const W = 720,
+    H = 195,
+    P = { t: 14, r: 16, b: 26, l: 48 };
+  const plotW = W - P.l - P.r,
+    plotH = H - P.t - P.b;
   const maxV = niceMax(Math.max(d.peakLoad, 10));
   const X = (h: number) => P.l + (plotW * h) / 24;
   const Y = (v: number) => P.t + plotH * (1 - v / maxV);
@@ -89,24 +102,41 @@ export function coverage24Chart(d: DaySim) {
 
   const yGrid = [0, 0.25, 0.5, 0.75, 1]
     .map((t) => {
-      const v = maxV * t, y = Y(v);
-      return `<line x1="${P.l}" y1="${y}" x2="${W - P.r}" y2="${y}" stroke="#e5e7eb" stroke-width="0.8"/>` +
-        `<text x="${P.l - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#6b7280">${Math.round(v)}</text>`;
+      const v = maxV * t,
+        y = Y(v);
+      return (
+        `<line x1="${P.l}" y1="${y}" x2="${W - P.r}" y2="${y}" stroke="#e5e7eb" stroke-width="0.8"/>` +
+        `<text x="${P.l - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#6b7280">${Math.round(v)}</text>`
+      );
     })
     .join("");
 
   const rects = Array.from({ length: 24 }, (_, h) => {
-    const s = d.solarDirect[h]!, b = d.batUsed[h]!, g = d.genUsed[h]!;
+    const s = d.solarDirect[h]!,
+      b = d.batUsed[h]!,
+      g = d.genUsed[h]!;
     const x = X(h);
     const out: string[] = [];
-    if (s > 0) out.push(`<rect x="${x}" y="${Y(s)}" width="${colW}" height="${Math.max(0, Y(0) - Y(s))}" fill="#f5a623"/>`);
-    if (b > 0) out.push(`<rect x="${x}" y="${Y(s + b)}" width="${colW}" height="${Math.max(0, Y(s) - Y(s + b))}" fill="#2e8b57"/>`);
-    if (g > 0) out.push(`<rect x="${x}" y="${Y(s + b + g)}" width="${colW}" height="${Math.max(0, Y(s + b) - Y(s + b + g))}" fill="#8b3a3a"/>`);
+    if (s > 0)
+      out.push(
+        `<rect x="${x}" y="${Y(s)}" width="${colW}" height="${Math.max(0, Y(0) - Y(s))}" fill="#f5a623"/>`,
+      );
+    if (b > 0)
+      out.push(
+        `<rect x="${x}" y="${Y(s + b)}" width="${colW}" height="${Math.max(0, Y(s) - Y(s + b))}" fill="#2e8b57"/>`,
+      );
+    if (g > 0)
+      out.push(
+        `<rect x="${x}" y="${Y(s + b + g)}" width="${colW}" height="${Math.max(0, Y(s + b) - Y(s + b + g))}" fill="#8b3a3a"/>`,
+      );
     return out.join("");
   }).join("");
 
   const xTicks = [0, 3, 6, 9, 12, 15, 18, 21]
-    .map((h) => `<text x="${X(h)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#6b7280">${String(h).padStart(2, "0")}:00</text>`)
+    .map(
+      (h) =>
+        `<text x="${X(h)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#6b7280">${String(h).padStart(2, "0")}:00</text>`,
+    )
     .join("");
 
   return `<svg viewBox="0 0 ${W} ${H}" width="100%">
@@ -120,16 +150,21 @@ export function coverage24Chart(d: DaySim) {
 
 /** Page 4 — Section 08: 24-hour Battery State of Charge (SOC %) with 10% DoD floor. */
 export function socChart(d: DaySim) {
-  const W = 720, H = 185, P = { t: 14, r: 16, b: 26, l: 48 };
-  const plotW = W - P.l - P.r, plotH = H - P.t - P.b;
+  const W = 720,
+    H = 185,
+    P = { t: 14, r: 16, b: 26, l: 48 };
+  const plotW = W - P.l - P.r,
+    plotH = H - P.t - P.b;
   const X = (h: number) => P.l + (plotW * h) / 24;
   const Y = (v: number) => P.t + plotH * (1 - v / 100);
 
   const yGrid = [0, 25, 50, 75, 100]
     .map((v) => {
       const y = Y(v);
-      return `<line x1="${P.l}" y1="${y}" x2="${W - P.r}" y2="${y}" stroke="#e5e7eb" stroke-width="0.8"/>` +
-        `<text x="${P.l - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#6b7280">${v}%</text>`;
+      return (
+        `<line x1="${P.l}" y1="${y}" x2="${W - P.r}" y2="${y}" stroke="#e5e7eb" stroke-width="0.8"/>` +
+        `<text x="${P.l - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#6b7280">${v}%</text>`
+      );
     })
     .join("");
 
@@ -137,7 +172,10 @@ export function socChart(d: DaySim) {
   const areaPts = `${linePts} L ${X(24)} ${Y(0)} L ${X(0)} ${Y(0)} Z`;
   const dodY = Y(10);
   const xTicks = [0, 4, 8, 12, 16, 20]
-    .map((h) => `<text x="${X(h)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#6b7280">${String(h).padStart(2, "0")}:00</text>`)
+    .map(
+      (h) =>
+        `<text x="${X(h)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#6b7280">${String(h).padStart(2, "0")}:00</text>`,
+    )
     .join("");
 
   return `<svg viewBox="0 0 ${W} ${H}" width="100%">
@@ -152,8 +190,11 @@ export function socChart(d: DaySim) {
 
 /** Page 4 — Section 09: Solar production vs Load with shaded charging surplus. */
 export function pvVsLoadChart(d: DaySim) {
-  const W = 720, H = 185, P = { t: 14, r: 16, b: 26, l: 48 };
-  const plotW = W - P.l - P.r, plotH = H - P.t - P.b;
+  const W = 720,
+    H = 185,
+    P = { t: 14, r: 16, b: 26, l: 48 };
+  const plotW = W - P.l - P.r,
+    plotH = H - P.t - P.b;
   const maxV = niceMax(Math.max(d.peakLoad, d.peakPv, 10));
   const X = (h: number) => P.l + (plotW * h) / 24;
   const Y = (v: number) => P.t + plotH * (1 - v / maxV);
@@ -161,20 +202,27 @@ export function pvVsLoadChart(d: DaySim) {
 
   const yGrid = [0, 0.25, 0.5, 0.75, 1]
     .map((t) => {
-      const v = maxV * t, y = Y(v);
-      return `<line x1="${P.l}" y1="${y}" x2="${W - P.r}" y2="${y}" stroke="#e5e7eb" stroke-width="0.8"/>` +
-        `<text x="${P.l - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#6b7280">${Math.round(v)}</text>`;
+      const v = maxV * t,
+        y = Y(v);
+      return (
+        `<line x1="${P.l}" y1="${y}" x2="${W - P.r}" y2="${y}" stroke="#e5e7eb" stroke-width="0.8"/>` +
+        `<text x="${P.l - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#6b7280">${Math.round(v)}</text>`
+      );
     })
     .join("");
 
   const surplusRects = Array.from({ length: 24 }, (_, h) => {
-    const p = d.pv[h]!, l = d.load[h]!;
+    const p = d.pv[h]!,
+      l = d.load[h]!;
     if (p <= l) return "";
     return `<rect x="${X(h)}" y="${Y(p)}" width="${colW}" height="${Math.max(0, Y(l) - Y(p))}" fill="#2e8b57" fill-opacity="0.38"/>`;
   }).join("");
 
   const xTicks = [0, 3, 6, 9, 12, 15, 18, 21]
-    .map((h) => `<text x="${X(h)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#6b7280">${String(h).padStart(2, "0")}:00</text>`)
+    .map(
+      (h) =>
+        `<text x="${X(h)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#6b7280">${String(h).padStart(2, "0")}:00</text>`,
+    )
     .join("");
 
   return `<svg viewBox="0 0 ${W} ${H}" width="100%">

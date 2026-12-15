@@ -2,8 +2,30 @@
 // (Dhamran Sawan Center, Sanaa, 396 × 720 W, Meteonorm 9.0). Pure functions — no I/O.
 import { stringLayout } from "@/lib/sld-calc";
 
-export const SITE = { name: "Sanaa", country: "Yemen", lat: 15.3539, lon: 44.2059, alt: 2258, tz: "UTC+3", albedo: 0.2, tilt: 7.5 };
-export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const SITE = {
+  name: "Sanaa",
+  country: "Yemen",
+  lat: 15.3539,
+  lon: 44.2059,
+  alt: 2258,
+  tz: "UTC+3",
+  albedo: 0.2,
+  tilt: 7.5,
+};
+export const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 // Reference monthly weather + array results (per month) from the reference report.
@@ -21,15 +43,30 @@ export const PANEL_W = 720;
 export const PR = 0.8651;
 export const SENSITIVE_W = 2.38;
 export const LOSSES: [string, string][] = [
-  ["Global incident in coll. plane", "-0.56%"], ["Near Shadings: irradiance loss", "-0.14%"], ["Soiling loss factor", "-3.00%"],
-  ["IAM factor on global", "-0.26%"], ["PV loss due to irradiance level", "-0.12%"], ["PV loss due to temperature", "-4.68%"],
-  ["Module quality loss", "+0.75%"], ["LID - Light induced degradation", "-2.00%"], ["Mismatch loss, modules and strings", "-2.00%"],
-  ["Ohmic wiring loss", "-0.05%"], ["Inverter Loss during operation (efficiency)", "-2.24%"], ["System unavailability", "-1.88%"],
+  ["Global incident in coll. plane", "-0.56%"],
+  ["Near Shadings: irradiance loss", "-0.14%"],
+  ["Soiling loss factor", "-3.00%"],
+  ["IAM factor on global", "-0.26%"],
+  ["PV loss due to irradiance level", "-0.12%"],
+  ["PV loss due to temperature", "-4.68%"],
+  ["Module quality loss", "+0.75%"],
+  ["LID - Light induced degradation", "-2.00%"],
+  ["Mismatch loss, modules and strings", "-2.00%"],
+  ["Ohmic wiring loss", "-0.05%"],
+  ["Inverter Loss during operation (efficiency)", "-2.24%"],
+  ["System unavailability", "-1.88%"],
   ["Battery global loss", "-0.29%"],
 ];
 
 export type Direction = "s" | "n" | "e" | "w" | "ns" | "ew";
-export const DIR_LABEL: Record<Direction, string> = { s: "جنوب", n: "شمال", e: "شرق", w: "غرب", ns: "جنوب وشمال", ew: "شرق وغرب" };
+export const DIR_LABEL: Record<Direction, string> = {
+  s: "جنوب",
+  n: "شمال",
+  e: "شرق",
+  w: "غرب",
+  ns: "جنوب وشمال",
+  ew: "شرق وغرب",
+};
 /** PVGIS aspect angles (0 south, 90 west, -90 east, 180 north) for a direction choice. */
 export function aspectsOf(d: Direction): number[] {
   return ({ s: [0], n: [180], e: [-90], w: [90], ns: [0, 180], ew: [-90, 90] } as const)[d].slice();
@@ -61,10 +98,29 @@ export const CITIES: Record<string, { name: string; lat: number; lon: number }> 
 };
 /** Arabic labels for the governorate picker (keys of CITIES). */
 export const CITY_AR: Record<string, string> = {
-  sanaa: "صنعاء", amanat: "أمانة العاصمة", aden: "عدن", taiz: "تعز", hodeidah: "الحديدة", ibb: "إب", dhamar: "ذمار",
-  mukalla: "حضرموت – المكلا", seiyun: "حضرموت – سيئون", marib: "مأرب", bayda: "البيضاء", hajjah: "حجة", saada: "صعدة",
-  amran: "عمران", mahwit: "المحويت", raymah: "ريمة", dhale: "الضالع", lahj: "لحج", abyan: "أبين", shabwah: "شبوة",
-  jawf: "الجوف", mahrah: "المهرة", socotra: "سقطرى",
+  sanaa: "صنعاء",
+  amanat: "أمانة العاصمة",
+  aden: "عدن",
+  taiz: "تعز",
+  hodeidah: "الحديدة",
+  ibb: "إب",
+  dhamar: "ذمار",
+  mukalla: "حضرموت – المكلا",
+  seiyun: "حضرموت – سيئون",
+  marib: "مأرب",
+  bayda: "البيضاء",
+  hajjah: "حجة",
+  saada: "صعدة",
+  amran: "عمران",
+  mahwit: "المحويت",
+  raymah: "ريمة",
+  dhale: "الضالع",
+  lahj: "لحج",
+  abyan: "أبين",
+  shabwah: "شبوة",
+  jawf: "الجوف",
+  mahrah: "المهرة",
+  socotra: "سقطرى",
 };
 /** Tilt typed by the customer: whole/decimal degrees 0–60 (Arabic digits allowed), else null. */
 export function parseTilt(v: string | number | null | undefined): number | null {
@@ -72,13 +128,48 @@ export function parseTilt(v: string | number | null | undefined): number | null 
   const n = Number(digits(String(v)).replace(/[°\s]/g, "").replace("،", "."));
   return Number.isFinite(n) && n >= 0 && n <= 60 ? n : null;
 }
-export type SiteData = { name: string; lat: number; lon: number; alt: number; tilt: number; dir: Direction; globHor: number[]; diffHor: number[]; tAmb: number[]; globInc: number[]; source: string };
-export const SANAA_SITE: SiteData = { name: "Sanaa", lat: SITE.lat, lon: SITE.lon, alt: SITE.alt, tilt: SITE.tilt, dir: "ns", globHor: REF.globHor, diffHor: REF.diffHor, tAmb: REF.tAmb, globInc: REF.globInc, source: "Meteonorm 9.0" };
+export type SiteData = {
+  name: string;
+  lat: number;
+  lon: number;
+  alt: number;
+  tilt: number;
+  dir: Direction;
+  globHor: number[];
+  diffHor: number[];
+  tAmb: number[];
+  globInc: number[];
+  source: string;
+};
+export const SANAA_SITE: SiteData = {
+  name: "Sanaa",
+  lat: SITE.lat,
+  lon: SITE.lon,
+  alt: SITE.alt,
+  tilt: SITE.tilt,
+  dir: "ns",
+  globHor: REF.globHor,
+  diffHor: REF.diffHor,
+  tAmb: REF.tAmb,
+  globInc: REF.globInc,
+  source: "Meteonorm 9.0",
+};
 
 export type SystemSpec = {
-  kw: number; invCount: number; three: boolean; panels: number; batKwh: number; panelW?: number;
-  loads?: number[] | null; dailyKwh?: number | null; pitch?: number | null;
-  batVoltage?: number | null; batVoltageRange?: string | null; batAh?: number | null; batModuleAh?: number | null; batRacks?: number | null;
+  kw: number;
+  invCount: number;
+  three: boolean;
+  panels: number;
+  batKwh: number;
+  panelW?: number;
+  loads?: number[] | null;
+  dailyKwh?: number | null;
+  pitch?: number | null;
+  batVoltage?: number | null;
+  batVoltageRange?: string | null;
+  batAh?: number | null;
+  batModuleAh?: number | null;
+  batRacks?: number | null;
 };
 /** Exact kWp text, no rounding (float noise only). */
 export const kwpText = (n: number) => String(Number(n.toFixed(6)));
@@ -89,7 +180,10 @@ const digits = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0
 export function parseSystem(label: string | null | undefined): SystemSpec | null {
   if (!label) return null;
   const t = digits(label);
-  const num = (re: RegExp) => { const m = t.match(re); return m?.[1] ? parseFloat(m[1]) : 0; };
+  const num = (re: RegExp) => {
+    const m = t.match(re);
+    return m?.[1] ? parseFloat(m[1]) : 0;
+  };
   const kw = num(/(\d+(?:\.\d+)?)\s*كيلو(?!\s*\))/);
   // Count is the number written right before "ألواح" (e.g. "8 ألواح 720W"), else "ألواح: 150"; never the wattage.
   const panels = num(/(\d+)\s*(?:لوح|ألواح)/) || num(/ألواح:\s*(\d+)(?!\s*W)/i);
@@ -106,13 +200,29 @@ export function parseSystem(label: string | null | undefined): SystemSpec | null
 }
 
 /** Tilt ("ميلان 15" / "زاوية 15°") and direction ("جنوب وشمال", "شرق") written in a request's text. */
-export function parseOrientation(label: string | null | undefined): { tilt: number | null; dir: Direction | null } {
+export function parseOrientation(label: string | null | undefined): {
+  tilt: number | null;
+  dir: Direction | null;
+} {
   const t = digits(label ?? "");
-  const m = t.match(/(?:ميل(?:ان)?|زاوية)[^\d]{0,12}(\d+(?:[.،]\d+)?)/) || t.match(/(\d+(?:\.\d+)?)\s*°/);
+  const m =
+    t.match(/(?:ميل(?:ان)?|زاوية)[^\d]{0,12}(\d+(?:[.،]\d+)?)/) || t.match(/(\d+(?:\.\d+)?)\s*°/);
   const tilt = m?.[1] ? parseTilt(m[1]) : null;
   const has = (w: string) => t.includes(w);
-  const dir: Direction | null = has("جنوب") && has("شمال") ? "ns" : has("شرق") && has("غرب") ? "ew"
-    : has("جنوب") ? "s" : has("شمال") ? "n" : has("شرق") ? "e" : has("غرب") ? "w" : null;
+  const dir: Direction | null =
+    has("جنوب") && has("شمال")
+      ? "ns"
+      : has("شرق") && has("غرب")
+        ? "ew"
+        : has("جنوب")
+          ? "s"
+          : has("شمال")
+            ? "n"
+            : has("شرق")
+              ? "e"
+              : has("غرب")
+                ? "w"
+                : null;
   return { tilt, dir };
 }
 
@@ -125,9 +235,15 @@ export function simulate(s: SystemSpec, site: SiteData = SANAA_SITE) {
   const pitch = s.pitch != null && s.pitch > SENSITIVE_W ? r(s.pitch, 2) : 5;
   const gcr = r((SENSITIVE_W / pitch) * 100, 1);
   const tiltRad = (site.tilt * Math.PI) / 180;
-  const shadeRatio = site.tilt > 0 ? (SENSITIVE_W * Math.sin(tiltRad)) / Math.max(0.2, pitch - SENSITIVE_W * Math.cos(tiltRad)) : 0;
-  const refRatio = (SENSITIVE_W * Math.sin((SITE.tilt * Math.PI) / 180)) / (5 - SENSITIVE_W * Math.cos((SITE.tilt * Math.PI) / 180));
-  const shadingLoss = shadeRatio > 0 ? Math.min(18, r(0.14 * (shadeRatio / refRatio) ** 1.4, 2)) : 0;
+  const shadeRatio =
+    site.tilt > 0
+      ? (SENSITIVE_W * Math.sin(tiltRad)) / Math.max(0.2, pitch - SENSITIVE_W * Math.cos(tiltRad))
+      : 0;
+  const refRatio =
+    (SENSITIVE_W * Math.sin((SITE.tilt * Math.PI) / 180)) /
+    (5 - SENSITIVE_W * Math.cos((SITE.tilt * Math.PI) / 180));
+  const shadingLoss =
+    shadeRatio > 0 ? Math.min(18, r(0.14 * (shadeRatio / refRatio) ** 1.4, 2)) : 0;
   const effPr = PR * ((1 - shadingLoss / 100) / (1 - 0.0014));
   // Output to the user = kWp × plane irradiation × effPr (at reference pitch 5 m, tilt 7.5°: 285.12 × 2338.5 × 0.8651 = 576,816 kWh).
   const eGrid = site.globInc.map((g) => r(kwp * g * effPr));
@@ -135,34 +251,57 @@ export function simulate(s: SystemSpec, site: SiteData = SANAA_SITE) {
   const globEff = site.globInc.map((g, i) => r(g * (REF.globEff[i]! / REF.globInc[i]!), 1));
   const produced = eGrid.reduce((a, b) => a + b, 0);
   // Customer's own 24 hourly loads (kW) give the real daily need; otherwise estimate from the system size.
-  const hourly = s.loads && s.loads.length === 24 && s.loads.some((v) => v > 0) ? s.loads.map((v) => Math.max(0, +v || 0)) : null;
+  const hourly =
+    s.loads && s.loads.length === 24 && s.loads.some((v) => v > 0)
+      ? s.loads.map((v) => Math.max(0, +v || 0))
+      : null;
   const loadDay = hourly ? hourly.reduce((a, b) => a + b, 0) : 0;
   const explicitDaily = !hourly && s.dailyKwh != null && s.dailyKwh > 0 ? s.dailyKwh : null;
-  const dailyNeed = hourly ? loadDay : (explicitDaily ?? Math.min(produced / 365, Math.max(s.batKwh * 0.9 + kwp * 1.5, kwp * 2)));
+  const dailyNeed = hourly
+    ? loadDay
+    : (explicitDaily ?? Math.min(produced / 365, Math.max(s.batKwh * 0.9 + kwp * 1.5, kwp * 2)));
   const eUser = DAYS.map((d) => r(dailyNeed * d));
   const used = eUser.reduce((a, b) => a + b, 0);
   const prMonth = site.globInc.map(() => r(effPr, 3));
   const acKw = s.kw * s.invCount;
-  const batV = s.batVoltage && s.batVoltage > 0 ? r(s.batVoltage, 1) : (s.batKwh >= 30 ? 640 : 51.2);
-  const batAh = s.batAh && s.batAh > 0 ? r(s.batAh) : (s.batKwh ? r((s.batKwh * 1000) / batV) : 0);
+  const batV = s.batVoltage && s.batVoltage > 0 ? r(s.batVoltage, 1) : s.batKwh >= 30 ? 640 : 51.2;
+  const batAh = s.batAh && s.batAh > 0 ? r(s.batAh) : s.batKwh ? r((s.batKwh * 1000) / batV) : 0;
   const { strings, perString: series } = stringLayout(s.panels, s.three);
   const sheds = Math.max(2, strings);
   return {
-    site, globEff, kwp, acKw, produced, used,
+    site,
+    globEff,
+    kwp,
+    acKw,
+    produced,
+    used,
     specific: r(produced / kwp),
     pr: r(effPr * 100, 2),
     sf: (hourly || explicitDaily) && used > 0 ? r(Math.min(100, (produced / used) * 100), 2) : 100,
-    hourly, loadDay: r(loadDay, 2), loadPeak: hourly ? Math.max(...hourly) : 0,
+    hourly,
+    loadDay: r(loadDay, 2),
+    loadPeak: hourly ? Math.max(...hourly) : 0,
     pnomRatio: r(kwp / acKw, 2),
-    eArray, eGrid, eUser, prMonth,
+    eArray,
+    eGrid,
+    eUser,
+    prMonth,
     needsMwh: eUser.map((e) => r(e / 1000, 2)),
     battery: {
-      v: batV, vRange: s.batVoltageRange ?? null, ah: batAh,
-      moduleAh: s.batModuleAh ? r(s.batModuleAh) : null, racks: s.batRacks ?? null, kwh: s.batKwh,
+      v: batV,
+      vRange: s.batVoltageRange ?? null,
+      ah: batAh,
+      moduleAh: s.batModuleAh ? r(s.batModuleAh) : null,
+      racks: s.batRacks ?? null,
+      kwh: s.batKwh,
     },
-    pitch, gcr, shadingLoss,
-    series, strings,
-    shedsSouth: Math.ceil(sheds / 2), shedsNorth: Math.floor(sheds / 2),
+    pitch,
+    gcr,
+    shadingLoss,
+    series,
+    strings,
+    shedsSouth: Math.ceil(sheds / 2),
+    shedsNorth: Math.floor(sheds / 2),
     area: r(s.panels * 3.11),
   };
 }

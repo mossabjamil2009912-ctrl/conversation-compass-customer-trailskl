@@ -10,8 +10,11 @@ describe("simulation report numbers", () => {
     expect(Math.abs(s.specific - 2023)).toBeLessThanOrEqual(2);
   });
   it("reads the bot's system text", () => {
-    expect(parseSystem("إنفرتر سوليس 50 كيلو وات 3 فاز جهد عالي × 2 | ألواح: 150 (108 ك.و) | بطاريات: 128 كيلو"))
-      .toMatchObject({ kw: 50, invCount: 2, three: true, panels: 150, batKwh: 128 });
+    expect(
+      parseSystem(
+        "إنفرتر سوليس 50 كيلو وات 3 فاز جهد عالي × 2 | ألواح: 150 (108 ك.و) | بطاريات: 128 كيلو",
+      ),
+    ).toMatchObject({ kw: 50, invCount: 2, three: true, panels: 150, batKwh: 128 });
   });
   it("reads panel count before ألواح, not the 720W wattage", () => {
     const sp = parseSystem("طلب دراسة PVsyst – 8 كيلو — بطارية 16 كيلو — 8 ألواح 720W");
@@ -52,7 +55,10 @@ describe("customer site choices", () => {
 import { parseOrientation } from "@/lib/pvsyst-calc";
 describe("tilt and direction from request text", () => {
   it("reads tilt and direction", () => {
-    expect(parseOrientation("8 ألواح 720W — ميلان 15 — اتجاه جنوب")).toEqual({ tilt: 15, dir: "s" });
+    expect(parseOrientation("8 ألواح 720W — ميلان 15 — اتجاه جنوب")).toEqual({
+      tilt: 15,
+      dir: "s",
+    });
     expect(parseOrientation("زاوية ٢٠° شرق وغرب")).toEqual({ tilt: 20, dir: "ew" });
     expect(parseOrientation("8 ألواح 720W")).toEqual({ tilt: null, dir: null });
   });
@@ -79,7 +85,14 @@ describe("string layout and explicit daily need", () => {
     expect(s.strings * s.series).toBe(731);
   });
   it("uses entered dailyKwh (86,000 kWh/month) for User's needs and Solar Fraction", () => {
-    const s = simulate({ kw: 125, invCount: 4, three: true, panels: 731, batKwh: 896, dailyKwh: 86000 / 30 });
+    const s = simulate({
+      kw: 125,
+      invCount: 4,
+      three: true,
+      panels: 731,
+      batKwh: 896,
+      dailyKwh: 86000 / 30,
+    });
     expect(s.eUser[3]).toBe(86000); // April (30 days)
     expect(s.eUser[0]).toBe(88867); // January (31 days)
     expect(Math.abs(s.used - Math.round((86000 / 30) * 365))).toBeLessThanOrEqual(5);
@@ -89,16 +102,36 @@ describe("string layout and explicit daily need", () => {
 
 describe("real battery specs and row spacing (pitch / GCR)", () => {
   it("uses real rack voltage and Ah when provided instead of 640V default", () => {
-    const s = simulate({ kw: 125, invCount: 3, three: true, panels: 731, batKwh: 864, batVoltage: 691.2, batVoltageRange: "665.6-716.8 V", batAh: 1256, batModuleAh: 314, batRacks: 4 });
+    const s = simulate({
+      kw: 125,
+      invCount: 3,
+      three: true,
+      panels: 731,
+      batKwh: 864,
+      batVoltage: 691.2,
+      batVoltageRange: "665.6-716.8 V",
+      batAh: 1256,
+      batModuleAh: 314,
+      batRacks: 4,
+    });
     expect(s.battery.v).toBe(691.2);
     expect(s.battery.ah).toBe(1256);
     expect(s.battery.racks).toBe(4);
     expect(s.battery.moduleAh).toBe(314);
   });
   it("computes GCR and near-shading loss from user-selected pitch", () => {
-    const base = simulate({ kw: 125, invCount: 3, three: true, panels: 731, batKwh: 864, pitch: 5 }, { ...SANAA_SITE, tilt: 15 });
-    const tight = simulate({ kw: 125, invCount: 3, three: true, panels: 731, batKwh: 864, pitch: 3 }, { ...SANAA_SITE, tilt: 15 });
-    const wide = simulate({ kw: 125, invCount: 3, three: true, panels: 731, batKwh: 864, pitch: 6 }, { ...SANAA_SITE, tilt: 15 });
+    const base = simulate(
+      { kw: 125, invCount: 3, three: true, panels: 731, batKwh: 864, pitch: 5 },
+      { ...SANAA_SITE, tilt: 15 },
+    );
+    const tight = simulate(
+      { kw: 125, invCount: 3, three: true, panels: 731, batKwh: 864, pitch: 3 },
+      { ...SANAA_SITE, tilt: 15 },
+    );
+    const wide = simulate(
+      { kw: 125, invCount: 3, three: true, panels: 731, batKwh: 864, pitch: 6 },
+      { ...SANAA_SITE, tilt: 15 },
+    );
     expect(base.gcr).toBe(47.6);
     expect(tight.gcr).toBe(79.3);
     expect(wide.gcr).toBe(39.7);

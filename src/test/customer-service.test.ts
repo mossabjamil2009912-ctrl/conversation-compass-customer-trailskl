@@ -10,7 +10,9 @@ describe("customer service path", () => {
   it("names the requested study in a one-segment SMS", () => {
     const b = studySmsBody("https://acte.lovable.app/s/abcdefgh", "sld");
     expect(b).toBe("شركة أكتس: مخطط SLD جاهز\nhttps://acte.lovable.app/s/abcdefgh");
-    expect(studySmsBody("https://acte.lovable.app/s/abcdefgh", "feas").length).toBeLessThanOrEqual(70);
+    expect(studySmsBody("https://acte.lovable.app/s/abcdefgh", "feas").length).toBeLessThanOrEqual(
+      70,
+    );
   });
   it("groups customer quotes by phone across formats, else by name", () => {
     const g = groupCustomerQuotes([
@@ -18,7 +20,10 @@ describe("customer service path", () => {
       { id: "2", customer_name: "احمد", phone: "0773903901", created_at: "2026-01-01" },
       { id: "3", customer_name: "سالم", phone: null, created_at: "2026-01-03" },
     ]);
-    expect(g.map((x) => [x.name, x.quotes.length])).toEqual([["سالم", 1], ["أحمد", 2]]);
+    expect(g.map((x) => [x.name, x.quotes.length])).toEqual([
+      ["سالم", 1],
+      ["أحمد", 2],
+    ]);
   });
   it("stores the payment method with the network or wallet name", () => {
     expect(methodText("wallet", "جيب")).toBe("محفظة إلكترونية — جيب");

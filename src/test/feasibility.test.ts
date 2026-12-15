@@ -34,28 +34,44 @@ describe("feasibility (diesel-based math)", () => {
   });
   it("includes battery replacement in year 12 when batteryCapex is provided", () => {
     const base = feasibility({ capex: 100000, annualKwh: 200000, dieselPrice: 1.1 });
-    const withRep = feasibility({ capex: 100000, annualKwh: 200000, dieselPrice: 1.1, batteryCapex: 30000 });
+    const withRep = feasibility({
+      capex: 100000,
+      annualKwh: 200000,
+      dieselPrice: 1.1,
+      batteryCapex: 30000,
+    });
     expect(withRep.batteryReplaceYear).toBe(12);
     expect(withRep.batteryReplaceCost).toBe(30000);
     expect(withRep.flow[11]!.replacement).toBe(30000);
     expect(withRep.flow[11]!.net).toBeCloseTo(base.flow[11]!.net - 30000, 6);
     expect(withRep.lifetimeNet).toBeCloseTo(base.lifetimeNet - 30000, 6);
     expect(withRep.lcoe!).toBeGreaterThan(base.lcoe!);
-    const disabled = feasibility({ capex: 100000, annualKwh: 200000, dieselPrice: 1.1, batteryCapex: 30000, batteryReplaceYear: 0 });
+    const disabled = feasibility({
+      capex: 100000,
+      annualKwh: 200000,
+      dieselPrice: 1.1,
+      batteryCapex: 30000,
+      batteryReplaceYear: 0,
+    });
     expect(disabled.batteryReplaceCost).toBe(0);
     expect(disabled.lifetimeNet).toBeCloseTo(base.lifetimeNet, 6);
   });
 
   it("computes 5-year savings, payback in months, and 5 diesel price sensitivity rows", () => {
     const r = feasibility({ capex: 264625, annualKwh: 547322, dieselPrice: 1.1 });
-    expect(r.saving5y).toBeCloseTo(r.flow.slice(0, 5).reduce((a, y) => a + y.saving, 0), 4);
+    expect(r.saving5y).toBeCloseTo(
+      r.flow.slice(0, 5).reduce((a, y) => a + y.saving, 0),
+      4,
+    );
     expect(r.net5y).toBeCloseTo(r.flow[4]!.cumulative, 4);
     expect(r.paybackMonths).toBeGreaterThan(14);
     expect(r.paybackMonths).toBeLessThan(18);
     expect(r.dieselScenarios).toHaveLength(5);
     expect(r.dieselScenarios.map((s) => s.factor)).toEqual([0.7, 0.85, 1, 1.15, 1.3]);
     expect(r.dieselScenarios[2]!.isBase).toBe(true);
-    expect(r.dieselScenarios[0]!.paybackMonths!).toBeGreaterThan(r.dieselScenarios[4]!.paybackMonths!);
+    expect(r.dieselScenarios[0]!.paybackMonths!).toBeGreaterThan(
+      r.dieselScenarios[4]!.paybackMonths!,
+    );
   });
 });
 
@@ -81,7 +97,17 @@ describe("feasibility 24h day simulation & 4-page report", () => {
     const f = feasibility({ capex: 264625, annualKwh: 547322, dieselPrice: 1.1 });
     const loads = Array.from({ length: 24 }, (_, h) => (h >= 7 && h < 19 ? 360 : 0));
     const day = simulateDay({ dailyPvKwh: 3800, batKwh: 1200, invKw: 600, loads });
-    const html = feasibilityHtml(f, { company: "شركة جودة فوود", city: "صنعاء", reference: "ACT-FS-2026-1007", kwp: 748, panels: 1039, panelW: 720, invKw: 600, batKwh: 1200, day });
+    const html = feasibilityHtml(f, {
+      company: "شركة جودة فوود",
+      city: "صنعاء",
+      reference: "ACT-FS-2026-1007",
+      kwp: 748,
+      panels: 1039,
+      panelW: 720,
+      invKw: 600,
+      batKwh: 1200,
+      day,
+    });
     expect(html.match(/class="page"/g)?.length).toBe(4);
     expect(html).toContain("ملخص الاستثمار");
     expect(html).toContain("أثر تغيّر سعر الديزل على الجدوى");

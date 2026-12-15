@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export interface BackWindowLike {
   history: Pick<History, "pushState" | "replaceState" | "go">;
@@ -19,6 +19,31 @@ export interface BackStack {
   remove: (id: number) => void;
   size: () => number;
   dispose: () => void;
+}
+
+const layerListeners = new Set<() => void>();
+let lastBackAt = 0;
+
+/** Records that the user just stepped back (Back button or an in-app back control). */
+export function markSteppedBack(): void {
+  lastBackAt = Date.now();
+}
+
+/** True right after a back step, so auto-advancing screens step back past themselves instead. */
+export function steppedBackRecently(ms = 1000): boolean {
+  return Date.now() - lastBackAt < ms;
+}
+
+/** Subscribes to open/closed changes of any back layer; returns the unsubscribe function. */
+export function subscribeToBackLayers(fn: () => void): () => void {
+  layerListeners.add(fn);
+  return () => {
+    layerListeners.delete(fn);
+  };
+}
+
+function notifyBackLayers() {
+  for (const fn of [...layerListeners]) fn();
 }
 
 /**
@@ -42,8 +67,10 @@ export function createBackStack(win: BackWindowLike): BackStack {
     }
     const top = stack.pop();
     if (!top) return;
+    markSteppedBack();
     top.onBack();
     top.onPopped();
+    notifyBackLayers();
   };
 
   const ensureListener = () => {
@@ -80,12 +107,14 @@ export function createBackStack(win: BackWindowLike): BackStack {
         win.history.pushState({ __actesLayer: id }, "");
       }
       stack.push({ id, href, onBack, onPopped });
+      notifyBackLayers();
       return id;
     },
     remove(id) {
       const idx = stack.findIndex((e) => e.id === id);
       if (idx === -1) return;
       const [entry] = stack.splice(idx, 1);
+      notifyBackLayers();
       if (entry && win.location.href === entry.href) {
         pendingBacks += 1;
         pendingHref = entry.href;
@@ -102,6 +131,7 @@ export function createBackStack(win: BackWindowLike): BackStack {
         listening = false;
         win.removeEventListener("popstate", onPopState);
       }
+      notifyBackLayers();
     },
   };
 }
@@ -133,4 +163,16 @@ export function useBackLayer(active: boolean, onBack: () => void): void {
       stack.remove(id);
     };
   }, [active, rev]);
+}
+
+/**
+ * Live count of open back layers, so a screen can show its own Back button only
+ * while there is a step inside the app to return to.
+ */
+export function useBackLayerCount(): number {
+  return useSyncExternalStore(
+    subscribeToBackLayers,
+    () => (typeof window === "undefined" ? 0 : getDefaultBackStack().size()),
+    () => 0,
+  );
 }

@@ -13,13 +13,19 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActsRouteImport } from './routes/acts'
 import { Route as CatalogsRouteImport } from './routes/catalogs'
 import { Route as CustomerRouteImport } from './routes/customer'
+import { Route as EngineersRouteImport } from './routes/engineers'
+import { Route as NocRouteImport } from './routes/noc'
 import { Route as UserRouteImport } from './routes/user'
+import { Route as ActsIndexRouteImport } from './routes/acts.index'
 import { Route as ActsAddRouteImport } from './routes/acts_.add'
 import { Route as ActsJoinRouteImport } from './routes/acts_.join'
+import { Route as RCodeRouteImport } from './routes/r/$code'
 import { Route as SCodeRouteImport } from './routes/s/$code'
+import { Route as StationTokenRouteImport } from './routes/station.$token'
 import { Route as ActsRateTokenRouteImport } from './routes/acts.rate.$token'
 import { Route as ApiPublicActsBridgeRouteImport } from './routes/api/public/acts-bridge'
 import { Route as ApiPublicAppVersionRouteImport } from './routes/api/public/app-version'
+import { Route as ApiPublicAssistantSpeechRouteImport } from './routes/api/public/assistant-speech'
 import { Route as ApiPublicBotButtonLockRouteImport } from './routes/api/public/bot-button-lock'
 import { Route as ApiPublicBotCatalogRouteImport } from './routes/api/public/bot-catalog'
 import { Route as ApiPublicBotDiagnoseRouteImport } from './routes/api/public/bot-diagnose'
@@ -37,8 +43,11 @@ import { Route as ApiPublicCrmMediaRouteImport } from './routes/api/public/crm-m
 import { Route as ApiPublicCustomerLinkRouteImport } from './routes/api/public/customer-link'
 import { Route as ApiPublicDesktopAppRouteImport } from './routes/api/public/desktop-app'
 import { Route as ApiPublicHeaderImageRouteImport } from './routes/api/public/header-image'
+import { Route as ApiPublicJobsCatalogSyncRouteImport } from './routes/api/public/jobs/catalog-sync'
 import { Route as ApiPublicJobsGithubBackupRouteImport } from './routes/api/public/jobs/github-backup'
+import { Route as ApiPublicJobsStationWeeklyRouteImport } from './routes/api/public/jobs/station-weekly'
 import { Route as ApiPublicJobsStudySmsRouteImport } from './routes/api/public/jobs/study-sms'
+import { Route as ApiPublicJobsTelemetryPollRouteImport } from './routes/api/public/jobs/telemetry-poll'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -60,10 +69,25 @@ const CustomerRoute = CustomerRouteImport.update({
   path: '/customer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EngineersRoute = EngineersRouteImport.update({
+  id: '/engineers',
+  path: '/engineers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NocRoute = NocRouteImport.update({
+  id: '/noc',
+  path: '/noc',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UserRoute = UserRouteImport.update({
   id: '/user',
   path: '/user',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ActsIndexRoute = ActsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ActsRoute,
 } as any)
 const ActsAddRoute = ActsAddRouteImport.update({
   id: '/acts_/add',
@@ -75,9 +99,19 @@ const ActsJoinRoute = ActsJoinRouteImport.update({
   path: '/acts/join',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RCodeRoute = RCodeRouteImport.update({
+  id: '/r/$code',
+  path: '/r/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SCodeRoute = SCodeRouteImport.update({
   id: '/s/$code',
   path: '/s/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StationTokenRoute = StationTokenRouteImport.update({
+  id: '/station/$token',
+  path: '/station/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ActsRateTokenRoute = ActsRateTokenRouteImport.update({
@@ -95,6 +129,12 @@ const ApiPublicAppVersionRoute = ApiPublicAppVersionRouteImport.update({
   path: '/api/public/app-version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAssistantSpeechRoute =
+  ApiPublicAssistantSpeechRouteImport.update({
+    id: '/api/public/assistant-speech',
+    path: '/api/public/assistant-speech',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicBotButtonLockRoute = ApiPublicBotButtonLockRouteImport.update({
   id: '/api/public/bot-button-lock',
   path: '/api/public/bot-button-lock',
@@ -183,10 +223,22 @@ const ApiPublicHeaderImageRoute = ApiPublicHeaderImageRouteImport.update({
   path: '/api/public/header-image',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsCatalogSyncRoute =
+  ApiPublicJobsCatalogSyncRouteImport.update({
+    id: '/api/public/jobs/catalog-sync',
+    path: '/api/public/jobs/catalog-sync',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicJobsGithubBackupRoute =
   ApiPublicJobsGithubBackupRouteImport.update({
     id: '/api/public/jobs/github-backup',
     path: '/api/public/jobs/github-backup',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicJobsStationWeeklyRoute =
+  ApiPublicJobsStationWeeklyRouteImport.update({
+    id: '/api/public/jobs/station-weekly',
+    path: '/api/public/jobs/station-weekly',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicJobsStudySmsRoute = ApiPublicJobsStudySmsRouteImport.update({
@@ -194,19 +246,31 @@ const ApiPublicJobsStudySmsRoute = ApiPublicJobsStudySmsRouteImport.update({
   path: '/api/public/jobs/study-sms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsTelemetryPollRoute =
+  ApiPublicJobsTelemetryPollRouteImport.update({
+    id: '/api/public/jobs/telemetry-poll',
+    path: '/api/public/jobs/telemetry-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/acts': typeof ActsRouteWithChildren
   '/catalogs': typeof CatalogsRoute
   '/customer': typeof CustomerRoute
+  '/engineers': typeof EngineersRoute
+  '/noc': typeof NocRoute
   '/user': typeof UserRoute
   '/acts/add': typeof ActsAddRoute
   '/acts/join': typeof ActsJoinRoute
+  '/r/$code': typeof RCodeRoute
   '/s/$code': typeof SCodeRoute
+  '/station/$token': typeof StationTokenRoute
+  '/acts/': typeof ActsIndexRoute
   '/acts/rate/$token': typeof ActsRateTokenRoute
   '/api/public/acts-bridge': typeof ApiPublicActsBridgeRoute
   '/api/public/app-version': typeof ApiPublicAppVersionRoute
+  '/api/public/assistant-speech': typeof ApiPublicAssistantSpeechRoute
   '/api/public/bot-button-lock': typeof ApiPublicBotButtonLockRoute
   '/api/public/bot-catalog': typeof ApiPublicBotCatalogRoute
   '/api/public/bot-diagnose': typeof ApiPublicBotDiagnoseRoute
@@ -224,21 +288,29 @@ export interface FileRoutesByFullPath {
   '/api/public/customer-link': typeof ApiPublicCustomerLinkRoute
   '/api/public/desktop-app': typeof ApiPublicDesktopAppRoute
   '/api/public/header-image': typeof ApiPublicHeaderImageRoute
+  '/api/public/jobs/catalog-sync': typeof ApiPublicJobsCatalogSyncRoute
   '/api/public/jobs/github-backup': typeof ApiPublicJobsGithubBackupRoute
+  '/api/public/jobs/station-weekly': typeof ApiPublicJobsStationWeeklyRoute
   '/api/public/jobs/study-sms': typeof ApiPublicJobsStudySmsRoute
+  '/api/public/jobs/telemetry-poll': typeof ApiPublicJobsTelemetryPollRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/acts': typeof ActsRouteWithChildren
   '/catalogs': typeof CatalogsRoute
   '/customer': typeof CustomerRoute
+  '/engineers': typeof EngineersRoute
+  '/noc': typeof NocRoute
   '/user': typeof UserRoute
   '/acts/add': typeof ActsAddRoute
   '/acts/join': typeof ActsJoinRoute
+  '/r/$code': typeof RCodeRoute
   '/s/$code': typeof SCodeRoute
+  '/station/$token': typeof StationTokenRoute
+  '/acts': typeof ActsIndexRoute
   '/acts/rate/$token': typeof ActsRateTokenRoute
   '/api/public/acts-bridge': typeof ApiPublicActsBridgeRoute
   '/api/public/app-version': typeof ApiPublicAppVersionRoute
+  '/api/public/assistant-speech': typeof ApiPublicAssistantSpeechRoute
   '/api/public/bot-button-lock': typeof ApiPublicBotButtonLockRoute
   '/api/public/bot-catalog': typeof ApiPublicBotCatalogRoute
   '/api/public/bot-diagnose': typeof ApiPublicBotDiagnoseRoute
@@ -256,8 +328,11 @@ export interface FileRoutesByTo {
   '/api/public/customer-link': typeof ApiPublicCustomerLinkRoute
   '/api/public/desktop-app': typeof ApiPublicDesktopAppRoute
   '/api/public/header-image': typeof ApiPublicHeaderImageRoute
+  '/api/public/jobs/catalog-sync': typeof ApiPublicJobsCatalogSyncRoute
   '/api/public/jobs/github-backup': typeof ApiPublicJobsGithubBackupRoute
+  '/api/public/jobs/station-weekly': typeof ApiPublicJobsStationWeeklyRoute
   '/api/public/jobs/study-sms': typeof ApiPublicJobsStudySmsRoute
+  '/api/public/jobs/telemetry-poll': typeof ApiPublicJobsTelemetryPollRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -265,13 +340,19 @@ export interface FileRoutesById {
   '/acts': typeof ActsRouteWithChildren
   '/catalogs': typeof CatalogsRoute
   '/customer': typeof CustomerRoute
+  '/engineers': typeof EngineersRoute
+  '/noc': typeof NocRoute
   '/user': typeof UserRoute
   '/acts_/add': typeof ActsAddRoute
   '/acts_/join': typeof ActsJoinRoute
+  '/r/$code': typeof RCodeRoute
   '/s/$code': typeof SCodeRoute
+  '/station/$token': typeof StationTokenRoute
+  '/acts/': typeof ActsIndexRoute
   '/acts/rate/$token': typeof ActsRateTokenRoute
   '/api/public/acts-bridge': typeof ApiPublicActsBridgeRoute
   '/api/public/app-version': typeof ApiPublicAppVersionRoute
+  '/api/public/assistant-speech': typeof ApiPublicAssistantSpeechRoute
   '/api/public/bot-button-lock': typeof ApiPublicBotButtonLockRoute
   '/api/public/bot-catalog': typeof ApiPublicBotCatalogRoute
   '/api/public/bot-diagnose': typeof ApiPublicBotDiagnoseRoute
@@ -289,8 +370,11 @@ export interface FileRoutesById {
   '/api/public/customer-link': typeof ApiPublicCustomerLinkRoute
   '/api/public/desktop-app': typeof ApiPublicDesktopAppRoute
   '/api/public/header-image': typeof ApiPublicHeaderImageRoute
+  '/api/public/jobs/catalog-sync': typeof ApiPublicJobsCatalogSyncRoute
   '/api/public/jobs/github-backup': typeof ApiPublicJobsGithubBackupRoute
+  '/api/public/jobs/station-weekly': typeof ApiPublicJobsStationWeeklyRoute
   '/api/public/jobs/study-sms': typeof ApiPublicJobsStudySmsRoute
+  '/api/public/jobs/telemetry-poll': typeof ApiPublicJobsTelemetryPollRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -299,13 +383,19 @@ export interface FileRouteTypes {
     | '/acts'
     | '/catalogs'
     | '/customer'
+    | '/engineers'
+    | '/noc'
     | '/user'
     | '/acts/add'
     | '/acts/join'
+    | '/r/$code'
     | '/s/$code'
+    | '/station/$token'
+    | '/acts/'
     | '/acts/rate/$token'
     | '/api/public/acts-bridge'
     | '/api/public/app-version'
+    | '/api/public/assistant-speech'
     | '/api/public/bot-button-lock'
     | '/api/public/bot-catalog'
     | '/api/public/bot-diagnose'
@@ -323,21 +413,29 @@ export interface FileRouteTypes {
     | '/api/public/customer-link'
     | '/api/public/desktop-app'
     | '/api/public/header-image'
+    | '/api/public/jobs/catalog-sync'
     | '/api/public/jobs/github-backup'
+    | '/api/public/jobs/station-weekly'
     | '/api/public/jobs/study-sms'
+    | '/api/public/jobs/telemetry-poll'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/acts'
     | '/catalogs'
     | '/customer'
+    | '/engineers'
+    | '/noc'
     | '/user'
     | '/acts/add'
     | '/acts/join'
+    | '/r/$code'
     | '/s/$code'
+    | '/station/$token'
+    | '/acts'
     | '/acts/rate/$token'
     | '/api/public/acts-bridge'
     | '/api/public/app-version'
+    | '/api/public/assistant-speech'
     | '/api/public/bot-button-lock'
     | '/api/public/bot-catalog'
     | '/api/public/bot-diagnose'
@@ -355,21 +453,30 @@ export interface FileRouteTypes {
     | '/api/public/customer-link'
     | '/api/public/desktop-app'
     | '/api/public/header-image'
+    | '/api/public/jobs/catalog-sync'
     | '/api/public/jobs/github-backup'
+    | '/api/public/jobs/station-weekly'
     | '/api/public/jobs/study-sms'
+    | '/api/public/jobs/telemetry-poll'
   id:
     | '__root__'
     | '/'
     | '/acts'
     | '/catalogs'
     | '/customer'
+    | '/engineers'
+    | '/noc'
     | '/user'
     | '/acts_/add'
     | '/acts_/join'
+    | '/r/$code'
     | '/s/$code'
+    | '/station/$token'
+    | '/acts/'
     | '/acts/rate/$token'
     | '/api/public/acts-bridge'
     | '/api/public/app-version'
+    | '/api/public/assistant-speech'
     | '/api/public/bot-button-lock'
     | '/api/public/bot-catalog'
     | '/api/public/bot-diagnose'
@@ -387,8 +494,11 @@ export interface FileRouteTypes {
     | '/api/public/customer-link'
     | '/api/public/desktop-app'
     | '/api/public/header-image'
+    | '/api/public/jobs/catalog-sync'
     | '/api/public/jobs/github-backup'
+    | '/api/public/jobs/station-weekly'
     | '/api/public/jobs/study-sms'
+    | '/api/public/jobs/telemetry-poll'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -396,12 +506,17 @@ export interface RootRouteChildren {
   ActsRoute: typeof ActsRouteWithChildren
   CatalogsRoute: typeof CatalogsRoute
   CustomerRoute: typeof CustomerRoute
+  EngineersRoute: typeof EngineersRoute
+  NocRoute: typeof NocRoute
   UserRoute: typeof UserRoute
   ActsAddRoute: typeof ActsAddRoute
   ActsJoinRoute: typeof ActsJoinRoute
+  RCodeRoute: typeof RCodeRoute
   SCodeRoute: typeof SCodeRoute
+  StationTokenRoute: typeof StationTokenRoute
   ApiPublicActsBridgeRoute: typeof ApiPublicActsBridgeRoute
   ApiPublicAppVersionRoute: typeof ApiPublicAppVersionRoute
+  ApiPublicAssistantSpeechRoute: typeof ApiPublicAssistantSpeechRoute
   ApiPublicBotButtonLockRoute: typeof ApiPublicBotButtonLockRoute
   ApiPublicBotCatalogRoute: typeof ApiPublicBotCatalogRoute
   ApiPublicBotDiagnoseRoute: typeof ApiPublicBotDiagnoseRoute
@@ -419,8 +534,11 @@ export interface RootRouteChildren {
   ApiPublicCustomerLinkRoute: typeof ApiPublicCustomerLinkRoute
   ApiPublicDesktopAppRoute: typeof ApiPublicDesktopAppRoute
   ApiPublicHeaderImageRoute: typeof ApiPublicHeaderImageRoute
+  ApiPublicJobsCatalogSyncRoute: typeof ApiPublicJobsCatalogSyncRoute
   ApiPublicJobsGithubBackupRoute: typeof ApiPublicJobsGithubBackupRoute
+  ApiPublicJobsStationWeeklyRoute: typeof ApiPublicJobsStationWeeklyRoute
   ApiPublicJobsStudySmsRoute: typeof ApiPublicJobsStudySmsRoute
+  ApiPublicJobsTelemetryPollRoute: typeof ApiPublicJobsTelemetryPollRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -453,12 +571,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CustomerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/engineers': {
+      id: '/engineers'
+      path: '/engineers'
+      fullPath: '/engineers'
+      preLoaderRoute: typeof EngineersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/noc': {
+      id: '/noc'
+      path: '/noc'
+      fullPath: '/noc'
+      preLoaderRoute: typeof NocRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/user': {
       id: '/user'
       path: '/user'
       fullPath: '/user'
       preLoaderRoute: typeof UserRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/acts/': {
+      id: '/acts/'
+      path: '/'
+      fullPath: '/acts/'
+      preLoaderRoute: typeof ActsIndexRouteImport
+      parentRoute: typeof ActsRoute
     }
     '/acts_/add': {
       id: '/acts_/add'
@@ -474,11 +613,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ActsJoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/r/$code': {
+      id: '/r/$code'
+      path: '/r/$code'
+      fullPath: '/r/$code'
+      preLoaderRoute: typeof RCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$code': {
       id: '/s/$code'
       path: '/s/$code'
       fullPath: '/s/$code'
       preLoaderRoute: typeof SCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/station/$token': {
+      id: '/station/$token'
+      path: '/station/$token'
+      fullPath: '/station/$token'
+      preLoaderRoute: typeof StationTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/acts/rate/$token': {
@@ -500,6 +653,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/app-version'
       fullPath: '/api/public/app-version'
       preLoaderRoute: typeof ApiPublicAppVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/assistant-speech': {
+      id: '/api/public/assistant-speech'
+      path: '/api/public/assistant-speech'
+      fullPath: '/api/public/assistant-speech'
+      preLoaderRoute: typeof ApiPublicAssistantSpeechRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/bot-button-lock': {
@@ -621,11 +781,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHeaderImageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/catalog-sync': {
+      id: '/api/public/jobs/catalog-sync'
+      path: '/api/public/jobs/catalog-sync'
+      fullPath: '/api/public/jobs/catalog-sync'
+      preLoaderRoute: typeof ApiPublicJobsCatalogSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/github-backup': {
       id: '/api/public/jobs/github-backup'
       path: '/api/public/jobs/github-backup'
       fullPath: '/api/public/jobs/github-backup'
       preLoaderRoute: typeof ApiPublicJobsGithubBackupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/station-weekly': {
+      id: '/api/public/jobs/station-weekly'
+      path: '/api/public/jobs/station-weekly'
+      fullPath: '/api/public/jobs/station-weekly'
+      preLoaderRoute: typeof ApiPublicJobsStationWeeklyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/jobs/study-sms': {
@@ -635,14 +809,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsStudySmsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/telemetry-poll': {
+      id: '/api/public/jobs/telemetry-poll'
+      path: '/api/public/jobs/telemetry-poll'
+      fullPath: '/api/public/jobs/telemetry-poll'
+      preLoaderRoute: typeof ApiPublicJobsTelemetryPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface ActsRouteChildren {
+  ActsIndexRoute: typeof ActsIndexRoute
   ActsRateTokenRoute: typeof ActsRateTokenRoute
 }
 
 const ActsRouteChildren: ActsRouteChildren = {
+  ActsIndexRoute: ActsIndexRoute,
   ActsRateTokenRoute: ActsRateTokenRoute,
 }
 
@@ -653,12 +836,17 @@ const rootRouteChildren: RootRouteChildren = {
   ActsRoute: ActsRouteWithChildren,
   CatalogsRoute: CatalogsRoute,
   CustomerRoute: CustomerRoute,
+  EngineersRoute: EngineersRoute,
+  NocRoute: NocRoute,
   UserRoute: UserRoute,
   ActsAddRoute: ActsAddRoute,
   ActsJoinRoute: ActsJoinRoute,
+  RCodeRoute: RCodeRoute,
   SCodeRoute: SCodeRoute,
+  StationTokenRoute: StationTokenRoute,
   ApiPublicActsBridgeRoute: ApiPublicActsBridgeRoute,
   ApiPublicAppVersionRoute: ApiPublicAppVersionRoute,
+  ApiPublicAssistantSpeechRoute: ApiPublicAssistantSpeechRoute,
   ApiPublicBotButtonLockRoute: ApiPublicBotButtonLockRoute,
   ApiPublicBotCatalogRoute: ApiPublicBotCatalogRoute,
   ApiPublicBotDiagnoseRoute: ApiPublicBotDiagnoseRoute,
@@ -676,8 +864,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCustomerLinkRoute: ApiPublicCustomerLinkRoute,
   ApiPublicDesktopAppRoute: ApiPublicDesktopAppRoute,
   ApiPublicHeaderImageRoute: ApiPublicHeaderImageRoute,
+  ApiPublicJobsCatalogSyncRoute: ApiPublicJobsCatalogSyncRoute,
   ApiPublicJobsGithubBackupRoute: ApiPublicJobsGithubBackupRoute,
+  ApiPublicJobsStationWeeklyRoute: ApiPublicJobsStationWeeklyRoute,
   ApiPublicJobsStudySmsRoute: ApiPublicJobsStudySmsRoute,
+  ApiPublicJobsTelemetryPollRoute: ApiPublicJobsTelemetryPollRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

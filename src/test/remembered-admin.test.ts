@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { enterRememberedAdmin, forgetAdmin, rememberAccess, rememberedAdmin } from "@/lib/remembered-admin";
+import {
+  enterRememberedAdmin,
+  forgetAdmin,
+  rememberAccess,
+  rememberedAdmin,
+} from "@/lib/remembered-admin";
 
 describe("remember administrator on the same device", () => {
   beforeEach(() => localStorage.clear());
@@ -27,13 +32,21 @@ describe("remember administrator on the same device", () => {
 
   it("a changed password clears the invalid saved credential", async () => {
     rememberAccess("admin", "old-test-password");
-    expect(await enterRememberedAdmin(async () => { throw new Error("كلمة المرور غير صحيحة"); })).toBeNull();
+    expect(
+      await enterRememberedAdmin(async () => {
+        throw new Error("كلمة المرور غير صحيحة");
+      }),
+    ).toBeNull();
     expect(rememberedAdmin()).toBeNull();
   });
 
   it("connection errors do not forget the device or grant access", async () => {
     rememberAccess("admin", "test-admin-password");
-    await expect(enterRememberedAdmin(async () => { throw new Error("Failed to fetch"); })).rejects.toThrow("Failed to fetch");
+    await expect(
+      enterRememberedAdmin(async () => {
+        throw new Error("Failed to fetch");
+      }),
+    ).rejects.toThrow("Failed to fetch");
     expect(rememberedAdmin()).toBe("test-admin-password");
   });
 });

@@ -10,8 +10,10 @@ if (!code) throw new Error("Missing bot State Machine");
 const start = code.indexOf("function szF()");
 const end = code.indexOf("function szCat()", start);
 if (start < 0 || end < 0) throw new Error("Missing bot sizing defaults");
-const getBotFormulas = new Function("ACTES_F", `${code.slice(start, end)}; return szF();`) as
-  (settings: { pvMax?: Record<string, number> }) => { pvMax: Record<string, number> };
+const getBotFormulas = new Function(
+  "ACTES_F",
+  `${code.slice(start, end)}; return szF();`,
+) as (settings: { pvMax?: Record<string, number> }) => { pvMax: Record<string, number> };
 
 describe("app and bot use the same refreshed datasheet limits", () => {
   for (const [key, expected] of [
@@ -26,6 +28,8 @@ describe("app and bot use the same refreshed datasheet limits", () => {
     });
   }
   it("staff edits still override the defaults in the bot", () => {
-    expect(getBotFormulas({ pvMax: { INV_DEYE_50K_3P_HV: 78 } }).pvMax["INV_DEYE_50K_3P_HV"]).toBe(78);
+    expect(getBotFormulas({ pvMax: { INV_DEYE_50K_3P_HV: 78 } }).pvMax["INV_DEYE_50K_3P_HV"]).toBe(
+      78,
+    );
   });
 });

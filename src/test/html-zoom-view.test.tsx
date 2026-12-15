@@ -11,7 +11,12 @@ describe("HtmlZoomView", () => {
   });
 
   it("zooms in, zooms out, and resets to 100% via toolbar controls", () => {
-    render(<HtmlZoomView title="دراسة الجدوى الاقتصادية" html="<html><body><div class='page'>تقرير</div></body></html>" />);
+    render(
+      <HtmlZoomView
+        title="دراسة الجدوى الاقتصادية"
+        html="<html><body><div class='page'>تقرير</div></body></html>"
+      />,
+    );
     const iframe = screen.getByTitle("دراسة الجدوى الاقتصادية");
     expect(iframe.getAttribute("srcdoc")).toContain("تقرير");
     const resetBtn = screen.getByLabelText("إعادة ضبط التكبير");

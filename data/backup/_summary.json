@@ -1,0 +1,30 @@
+{
+ "exported_at": "2026-12-03T23:03:07.951Z",
+ "rows": {
+  "app_settings": 5,
+  "bot_texts": 26,
+  "bot_steps": 0,
+  "catalog_items": 181,
+  "catalog_categories": 7,
+  "catalogs": 64,
+  "catalog_chunks": 71,
+  "catalog_profiles": 64,
+  "preset_reports": 0,
+  "customers": 79,
+  "messages": 4500,
+  "quotes": 3,
+  "orders": 3,
+  "orders_legacy": 21,
+  "support_tickets": 9,
+  "report_requests": 3,
+  "notifications": 47,
+  "bot_button_locks": 926,
+  "acts_engineers": 3,
+  "acts_service_requests": 1,
+  "acts_reviews": 0,
+  "acts_review_reports": 0,
+  "acts_options": 0,
+  "user_team": 0,
+  "study_sms": 0
+ }
+}

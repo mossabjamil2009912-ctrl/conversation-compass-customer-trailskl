@@ -3,23 +3,14 @@ import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: {
-        staleTime: 30_000,
-        gcTime: 30 * 24 * 60 * 60_000, // kept long so the on-device copy survives offline
-        networkMode: "offlineFirst",
-        refetchOnWindowFocus: true,
-        refetchIntervalInBackground: false,
-        placeholderData: (prev: unknown) => prev,
-      },
-    },
-  });
+  // One client per request: a module-level QueryClient leaks cached data between SSR requests.
+  const queryClient = new QueryClient();
 
   const router = createRouter({
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
   });
 

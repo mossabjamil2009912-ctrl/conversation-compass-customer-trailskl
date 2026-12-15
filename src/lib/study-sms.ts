@@ -4,8 +4,18 @@ export type StudyKind = (typeof STUDY_KINDS)[number];
 /** Customer-link requests are texted this long after the request («خلال 3 دقائق»). */
 export const CUSTOMER_SMS_DELAY_MS = 3 * 60 * 1000;
 export const sendAfterFor = (now: number) => new Date(now + CUSTOMER_SMS_DELAY_MS).toISOString();
-export const STUDY_TITLES: Record<StudyKind, string> = { system: "ملف المنظومة", pvsyst: "دراسة PVsyst", sld: "مخطط SLD", feas: "دراسة الجدوى الاقتصادية" };
-const SMS_HEAD: Record<StudyKind, string> = { system: "ملف منظومتك جاهز", pvsyst: "دراسة PVsyst جاهزة", sld: "مخطط SLD جاهز", feas: "دراسة الجدوى جاهزة" };
+export const STUDY_TITLES: Record<StudyKind, string> = {
+  system: "ملف المنظومة",
+  pvsyst: "دراسة PVsyst",
+  sld: "مخطط SLD",
+  feas: "دراسة الجدوى الاقتصادية",
+};
+const SMS_HEAD: Record<StudyKind, string> = {
+  system: "ملف منظومتك جاهز",
+  pvsyst: "دراسة PVsyst جاهزة",
+  sld: "مخطط SLD جاهز",
+  feas: "دراسة الجدوى جاهزة",
+};
 
 export const CONTACT_PHONE = "773903901";
 export const SMS_COOLDOWN_MS = 2 * 60 * 1000;
@@ -15,7 +25,8 @@ const toLatin = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(
 /** Yemeni mobile (77/78/73/71/70, 9 digits, optional 0/967/+967) → "+9677XXXXXXXX", else null. */
 export function normalizeYemeniPhone(raw: string): string | null {
   let s = toLatin(raw).replace(/[\s\-().]/g, "");
-  if (s.startsWith("+")) s = s.slice(1); else if (s.startsWith("00")) s = s.slice(2);
+  if (s.startsWith("+")) s = s.slice(1);
+  else if (s.startsWith("00")) s = s.slice(2);
   if (s.startsWith("967")) s = s.slice(3);
   s = s.replace(/^0/, "");
   return /^7[01378]\d{7}$/.test(s) ? "+967" + s : null;
@@ -30,4 +41,5 @@ export function studySmsBody(link: string, kind: StudyKind = "system"): string {
 }
 
 /** A finished file: real size and a PDF header. */
-export const isReadyPdf = (b: Uint8Array) => b.length >= 10_000 && String.fromCharCode(...b.slice(0, 5)) === "%PDF-";
+export const isReadyPdf = (b: Uint8Array) =>
+  b.length >= 10_000 && String.fromCharCode(...b.slice(0, 5)) === "%PDF-";

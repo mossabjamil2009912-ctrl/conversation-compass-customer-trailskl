@@ -42,7 +42,11 @@ export const Route = createFileRoute("/api/public/bot-diagnose")({
           return new Response("Unauthorized", { status: 401 });
         }
         let raw: unknown;
-        try { raw = await request.json(); } catch { return new Response("Bad JSON", { status: 400 }); }
+        try {
+          raw = await request.json();
+        } catch {
+          return new Response("Bad JSON", { status: 400 });
+        }
         const p = Body.safeParse(raw);
         if (!p.success) return new Response(p.error.message, { status: 400 });
         const { askAI, AiError } = await import("@/lib/ai.server");
@@ -52,12 +56,20 @@ export const Route = createFileRoute("/api/public/bot-diagnose")({
             input: `الجهاز: ${p.data.device ?? "غير محدد"}\nنوع العطل: ${p.data.issue ?? "غير محدد"}\nوصف العميل: ${p.data.description}`,
             schema: SCHEMA,
           });
-          const j = JSON.parse(txt) as { title: string; reply: string; escalate: boolean; urgent: boolean };
+          const j = JSON.parse(txt) as {
+            title: string;
+            reply: string;
+            escalate: boolean;
+            urgent: boolean;
+          };
           return Response.json({ ok: true, ...j });
         } catch (e) {
           const status = e instanceof AiError ? e.status : 500;
           console.error("diagnose failed", e);
-          return Response.json({ ok: false, escalate: true }, { status: status === 429 || status === 402 ? status : 200 });
+          return Response.json(
+            { ok: false, escalate: true },
+            { status: status === 429 || status === 402 ? status : 200 },
+          );
         }
       },
     },

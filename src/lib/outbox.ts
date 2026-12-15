@@ -7,7 +7,10 @@ const KEY = "actes-outbox";
 let items: Pending[] = [];
 let loaded = false;
 const subs = new Set<(p: Pending[]) => void>();
-const emit = () => { subs.forEach((f) => f(items)); void set(KEY, items); };
+const emit = () => {
+  subs.forEach((f) => f(items));
+  void set(KEY, items);
+};
 
 async function load() {
   if (loaded) return;
@@ -17,7 +20,10 @@ async function load() {
 }
 
 export function enqueue(id: string, text: string) {
-  items = [...items, { lid: `${Date.now()}-${items.length}`, id, text, at: new Date().toISOString() }];
+  items = [
+    ...items,
+    { lid: `${Date.now()}-${items.length}`, id, text, at: new Date().toISOString() },
+  ];
   emit();
 }
 
@@ -25,8 +31,11 @@ export function usePending(id?: string) {
   const [p, setP] = useState<Pending[]>([]);
   useEffect(() => {
     const f = (all: Pending[]) => setP(id ? all.filter((x) => x.id === id) : all);
-    subs.add(f); void load().then(() => f(items));
-    return () => { subs.delete(f); };
+    subs.add(f);
+    void load().then(() => f(items));
+    return () => {
+      subs.delete(f);
+    };
   }, [id]);
   return p;
 }
@@ -44,8 +53,14 @@ export async function flush(send: (m: Pending) => Promise<unknown>) {
       items = items.slice(1);
       emit();
     }
-  } catch { /* retry on next online event */ } finally { flushing = false; }
+  } catch {
+    /* retry on next online event */
+  } finally {
+    flushing = false;
+  }
 }
 
 export const isNetworkError = (e: unknown) =>
-  !navigator.onLine || (e instanceof TypeError) || /fetch|network|Failed to/i.test(String((e as Error)?.message ?? e));
+  !navigator.onLine ||
+  e instanceof TypeError ||
+  /fetch|network|Failed to/i.test(String((e as Error)?.message ?? e));

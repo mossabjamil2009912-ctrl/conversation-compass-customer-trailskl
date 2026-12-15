@@ -1,12 +1,13 @@
 // Systems offered on the quote-creation screen, in the order they are listed.
 // Residential and commercial are live; industrial and agricultural are announced but not built yet.
-export type SysKey = "res" | "com" | "ind" | "agr";
+export type SysKey = "res" | "com" | "ind" | "agr" | "med";
 
 export const SYS_PICK: { k: SysKey; label: string }[] = [
   { k: "res", label: "النظام السكني" },
   { k: "com", label: "النظام التجاري" },
   { k: "ind", label: "النظام الصناعي" },
   { k: "agr", label: "النظام الزراعي" },
+  { k: "med", label: "النظام الصحي" },
 ];
 
 /** True for the systems that are still under preparation and open only a notice. */

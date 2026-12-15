@@ -1,5 +1,5 @@
 // Manual Capacitor update: reads {serviceUrl}/app-updates/latest.json and applies a newer zip bundle.
-import { DEFAULT_FRONTEND_URL, LEGACY_FRONTEND_HOSTS } from "./server-url-rules";
+import { DEFAULT_FRONTEND_URL, FRONTEND_ALIAS_HOSTS } from "./server-url-rules";
 export const SERVICE_URL_KEY = "service-url";
 export const DEFAULT_SERVICE_URL = DEFAULT_FRONTEND_URL;
 export const LOCAL_VERSION_KEY = "bundle-version";
@@ -18,7 +18,8 @@ export function compareVersions(a: string, b: string): number {
 
 export function normalizeServiceUrl(u: string): string {
   const url = new URL(u.trim());
-  if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("الرابط يجب أن يبدأ بـ https://");
+  if (url.protocol !== "https:" && url.protocol !== "http:")
+    throw new Error("الرابط يجب أن يبدأ بـ https://");
   return url.origin + url.pathname.replace(/\/+$/, "");
 }
 
@@ -26,11 +27,13 @@ export function getServiceUrl(): string {
   const saved = localStorage.getItem(SERVICE_URL_KEY);
   if (!saved) return DEFAULT_SERVICE_URL;
   try {
-    if (LEGACY_FRONTEND_HOSTS.includes(new URL(saved).host)) {
+    if (FRONTEND_ALIAS_HOSTS.includes(new URL(saved).host)) {
       localStorage.setItem(SERVICE_URL_KEY, DEFAULT_SERVICE_URL);
       return DEFAULT_SERVICE_URL;
     }
-  } catch { return DEFAULT_SERVICE_URL; }
+  } catch {
+    return DEFAULT_SERVICE_URL;
+  }
   return saved;
 }
 export function setServiceUrl(u: string): string {
@@ -48,7 +51,11 @@ async function native() {
 
 // Call once on app start so the plugin keeps the applied bundle instead of rolling back.
 export async function markAppReady() {
-  try { await (await native())?.notifyAppReady(); } catch { /* web */ }
+  try {
+    await (await native())?.notifyAppReady();
+  } catch {
+    /* web */
+  }
 }
 
 export type Status = "checking" | "downloading" | "latest" | "applying" | "error";
@@ -61,10 +68,18 @@ export async function runManualUpdate(onStatus: (s: Status, info?: string) => vo
   const m = (await res.json()) as Manifest;
   if (!m.version || !m.path) throw new Error("ملف latest.json غير صالح");
   const updater = await native();
-  const current = updater ? (await updater.current()).bundle.version : localStorage.getItem(LOCAL_VERSION_KEY) || "0.0.0";
+  const current = updater
+    ? (await updater.current()).bundle.version
+    : localStorage.getItem(LOCAL_VERSION_KEY) || "0.0.0";
   const local = current === "builtin" ? "0.0.0" : current;
-  if (compareVersions(m.version, local) <= 0) { onStatus("latest", local); return; }
-  if (!updater) { onStatus("error", "التحديث اليدوي يعمل داخل تطبيق أندرويد فقط"); return; }
+  if (compareVersions(m.version, local) <= 0) {
+    onStatus("latest", local);
+    return;
+  }
+  if (!updater) {
+    onStatus("error", "التحديث اليدوي يعمل داخل تطبيق أندرويد فقط");
+    return;
+  }
   onStatus("downloading", m.version);
   const url = new URL(m.path, base + "/").toString();
   const bundle = await updater.download({ url, version: m.version, checksum: m.checksum });
