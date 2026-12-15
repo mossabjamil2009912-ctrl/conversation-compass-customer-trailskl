@@ -45,7 +45,7 @@ import {
 } from "@/lib/crm.functions";
 import { offlineQuery } from "@/lib/offline-cache";
 import { BOT_PRESETS } from "@/lib/bot-presets";
-import { F, applyFormulas, comKey } from "@/lib/formulas";
+import { F, applyFormulas, comKey, exceedsLvNightLimit } from "@/lib/formulas";
 import { EquationDetails } from "@/components/EquationDetails";
 import { HoursPicker } from "@/components/HoursPicker";
 import {
@@ -1048,7 +1048,8 @@ export function QuoteBuilder({
   const [brandSel, setBrandSel] = useState<string | null>(null);
   // Commercial: the customer picks Low/High Voltage before the inverter list. Bot port: sz_volt_ask.
   const [volt, setVolt] = useState<"lv" | "hv" | null>(null);
-  const hvPrefOf = (t: "res" | "com") => (t === "com" && volt ? volt === "hv" : undefined);
+  const hvPrefOf = (t: "res" | "com") =>
+    t === "com" && resolvedVolt ? resolvedVolt === "hv" : undefined;
   const [loadOpts, setLoadOpts] = useState<InvPick[] | null>(null);
   const [hvBase, setHvBase] = useState<Line[] | null>(null); // HV system before the storage choice
   const [storage, setStorage] = useState<StorageChoice>("h112s");
@@ -1077,6 +1078,9 @@ export function QuoteBuilder({
   const hrLoads = userMode && path === "com" && comM === "kwh" && kwhUnit === "hour";
   const useHours = path === "com" && (dnMode === "hours" || (comM === "kwh" && kwhUnit === "hour"));
   const effectiveNightPct = useHours ? hoursNightPct : F.night[dn];
+  const forceHv =
+    !!eq && eq.type === "com" && dnPicked && exceedsLvNightLimit(eq.need, effectiveNightPct);
+  const resolvedVolt = forceHv ? "hv" : volt;
   const currentDaily =
     Number(daily) > 0
       ? dailyNeed(path ?? "res", comM ?? "bill", Number(daily), kwhPrice, kwhUnit, opHours)
@@ -1670,7 +1674,7 @@ export function QuoteBuilder({
       if (brandSel) return setBrandSel(null);
       if (loadOpts) return setLoadOpts(null);
       if (invMode) return setInvMode(null);
-      if (eq.type === "com" && volt) return setVolt(null);
+      if (eq.type === "com" && volt && !forceHv) return setVolt(null);
       setEq(null);
       unPick();
       if (dnLate) {
@@ -2358,7 +2362,8 @@ export function QuoteBuilder({
                           path === "res"
                             ? optionsForResBill(n, kwhPrice)
                             : optionsForCom(comM ?? "bill", n, kwhPrice, kwhUnit, opHours);
-                        const late = !!o[0] && F.mode === "eq" && eqEligible(o[0]);
+                        const late =
+                          path !== "com" && !!o[0] && F.mode === "eq" && eqEligible(o[0]);
                         setDnLate(late);
                         setPendPick(null);
                         if (isHr) {
@@ -2595,7 +2600,7 @@ export function QuoteBuilder({
             <div className="text-xs text-muted-foreground">
               الاحتياج اليومي: {eq.need.toFixed(1)} كيلووات ساعة
             </div>
-            {eq.type === "com" && (!userMode || !volt) && (
+            {eq.type === "com" && !forceHv && (!userMode || !resolvedVolt) && (
               <div className="space-y-1">
                 <div className={userMode ? "text-center text-sm font-bold" : "text-xs font-bold"}>
                   ما نوع نظام التشغيل والبطاريات المطلوب لمنظومتك؟
@@ -2628,7 +2633,7 @@ export function QuoteBuilder({
                 </div>
               </div>
             )}
-            {(eq.type !== "com" || volt) && userMode && !invMode && (
+            {(eq.type !== "com" || resolvedVolt) && userMode && !invMode && (
               <div className="space-y-2">
                 <div className="text-center text-sm font-bold">كيف تحب نحدد الإنفرتر؟</div>
                 <div className="grid gap-2">
@@ -2652,7 +2657,7 @@ export function QuoteBuilder({
                 </div>
               </div>
             )}
-            {(eq.type !== "com" || volt) && (!userMode || invMode) && (
+            {(eq.type !== "com" || resolvedVolt) && (!userMode || invMode) && (
               <>
                 {(!userMode || (invMode === "load" && !loadOpts)) && (
                   <form

@@ -15,3 +15,6 @@
 - [x] Hidden customer pages advance using the enabled visible choice, including inverter/battery choices and Back (browser verified with local response-only settings).
 - [x] Grounding is included automatically without a toggle in customer and user paths; updated optional labels and preserved existing eligibility.
 - [x] Verified 819 tests, customer inverter/battery skip and Back/revisit in the browser; grounding normalization tested for both wizard modes.
+
+# Night-energy voltage limit
+- [x] Added editable total-night kWh limit and commercial night choice before voltage; browser verified 45 boundary, automatic HV skip, Back and changed limit. Bot parity and hourly sums tested; 825 tests passed.

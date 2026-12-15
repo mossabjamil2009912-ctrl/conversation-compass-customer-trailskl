@@ -39,6 +39,7 @@ export type Formulas = {
   pvMax: Record<string, number>; // max panel input (kWp) per inverter key, from each datasheet (every inverter must have one)
   pvSafety: number; // share of pvMax actually used (safety margin), e.g. 0.9
   lvMaxKw: number; // above this AC power → High Voltage family
+  lvMaxNightKwh: number; // total energy over the whole night allowed for the LV choice
   maxInverters: number; // most inverters in parallel
   batKwh: number; // battery size (kWh) for battery count
   mode: "eq" | "ranges"; // 8–125 kW: sized by equations or by ready-made ranges (app + bot)
@@ -144,6 +145,7 @@ export const DEFAULT_FORMULAS: Formulas = {
     INV_SOLIS_125K_3P_HV: 250,
   },
   lvMaxKw: 25,
+  lvMaxNightKwh: 45,
   maxInverters: 5,
   batKwh: 16,
   batTol: 0,
@@ -248,6 +250,7 @@ export const mergeFormulas = (v: unknown): Formulas => {
       ),
     },
     lvMaxKw: num(o.lvMaxKw, D.lvMaxKw),
+    lvMaxNightKwh: num(o.lvMaxNightKwh, D.lvMaxNightKwh),
     maxInverters: num(o.maxInverters, D.maxInverters),
     batKwh: num(o.batKwh, D.batKwh),
     batTol: 0,
@@ -448,6 +451,9 @@ export const hvAccessories = (bat: number, f: Formulas = F, invRange?: VoltageRa
   return { bat: n, bcu, ebc, bdc: bcu };
 };
 export const applyFormulas = (v: unknown) => Object.assign(F, mergeFormulas(v));
+// Compare total night energy, never the hourly load or the required battery nameplate capacity.
+export const exceedsLvNightLimit = (dailyKwh: number, nightPct: number, f: Formulas = F) =>
+  (dailyKwh * nightPct) / 100 > f.lvMaxNightKwh + 1e-9;
 // DC box: qty = ⌈N / max⌉, lines = ⌈(N/qty)/step⌉ × step.
 export const dcBoxes = (strings: number, f: Formulas = F) => {
   const qty = Math.max(1, Math.ceil(strings / f.dcMaxLines));

@@ -618,6 +618,11 @@ export function FormulasDialog({
             onChange={(v) => up({ lvMaxKw: v })}
           />
           <Num
+            label="أقصى استهلاك ليلي للجهد المنخفض (ك.و.س)"
+            value={fx.lvMaxNightKwh}
+            onChange={(v) => up({ lvMaxNightKwh: v })}
+          />
+          <Num
             label="أقصى عدد إنفرترات بالتوازي"
             value={fx.maxInverters}
             onChange={(v) => up({ maxInverters: Math.round(v) })}
