@@ -22,9 +22,26 @@ use the editor.
 - **AI gateway.** Keep model calls on Lovable's gateway, and keep
   `LOVABLE_API_KEY` out of browser code.
 - **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
+  which are enabled; `add_connector` only returns the dashboard link. When a
   connector is enabled, calls go through the connector gateway and need
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Quote-user RPCs carry the server-sealed session through a same-origin, memory-only header transport; never expose an admin session token. Why: embedded browsers may block cookies while quote ownership must remain enforced.
+- Embedded or sw-bypassed pages neither restore nor persist app query snapshots, and delete only app snapshot keys. Why: stale fallback data must not conceal failed live reads or erase queued messages.
+- Every dismissible UI layer (modal, drawer, sub-tab, or multi-step wizard past step 0) registers with `useBackLayer` from `src/lib/use-back-layer.ts`. Why: mobile hardware/gesture Back must step back inside the app and only exit from the root screen.
+- Private engineer-add page `/acts/add` (`acts_.add.tsx`, `acts-adder.functions.ts`) is guarded by `ENGINEER_ADDER_CODE`, separate from `DASHBOARD_PASSWORD`; it only inserts pending engineers (`added_via='adder'`) and edits those rows. Why: owner wants a shareable link with add-only rights.
+- Typed-in extra locations/services/specialties persist in server-only `acts_options`; built-in lists live in `acts-data.ts` (`SERVICE_GROUPS`, `SPECIALTIES`). Why: new options must reappear for the next engineer.
+- Public engineer self-registration `/acts/join` (`JoinEngineers` in `EngineerForm.tsx`, `joinLoad`/`joinSave`): phone-only entry, no code; rows get `added_via='self'`, always pending, and can only be edited by the same phone while pending. Why: owner wants engineers to register themselves without a code.
+- Initialize self-registration forms from the completed live read before persisting drafts; only merge drafts with the same saved row ID and reload the ID after saving. Why: blank drafts must not mask existing data or turn edits into duplicate registrations.
+- User-mode result windows (quote, PVsyst, feasibility, SLD, «ملف المنظومة») end with only `FileActions` (تحميل / مشاركة) sharing the PDF file itself via `file-share.ts`; PDFs are prepared before the tap so the share sheet keeps user activation. Quote and feasibility HTML → vector PDF via `dom-pdf.ts` (browser layout redrawn as real text/shapes with static Cairo TTFs `public/fonts/pdf-cairo-*.ttf`, never screenshots); system file merges parts with pdf-lib, SLD always light + portrait there. Why: owner wants file sharing, not links or print dialogs.
+- HV systems with 2+ inverters offer an optional «بند لوحة AC Protection Grid» extra (next to grounding/lightning/mounts, `extra-bundles.ts`), never auto-added; the `grid_panels` item is picked by `pickGridPanel` (branches ≥ inverter count, main/branch MCCB ≥ `acBreakerAmps`); `Formulas.gridPanel` hides the option. Why: owner wants the panel optional like other extras.
+- Study SMS builds its link on the fixed acte.lovable.app redirector (forwards /s/<code> to this app) from a validated file code in the server-only link helper; never use a caller-supplied origin or signed storage URL, and reject bodies over one Arabic segment. Why: one-segment messages without changing the app address.
+- Customer link `/customer` (`customer-link.*`): quote-only session (`customer: true`, no team check); visibility is a server-saved list of hidden label ids in `app_settings.customer_visibility`, applied by `CustomerVisLayer` only there; editing lives in the CRM administrator section and is server-guarded by the dashboard password; bot links come from `/api/public/customer-link` (HMAC phone token). Why: owner controls what customers see without code changes.
+
+- CRM sections share administrator authentication and only organize navigation; stored section selection is never an authorization boundary. Why: all three departments intentionally use the same password.
+- Share CustomerExperience between the public customer route and CRM previews, but only public entry creates a customer session. Why: previews must not replace the administrator session.
+
+- CRM engineers portal uses ActsAdmin for approved profiles and pending registration requests; public /acts remains separate. Why: the staff portal manages engineers without exposing customer service workflows.
