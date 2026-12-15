@@ -2477,44 +2477,44 @@ export function QuoteBuilder({
               />
             </div>
           )}
-          <div className={`flex items-center gap-1 text-xs ${userMode ? "justify-center" : ""}`}>
-            <span className="text-muted-foreground">سعر الكيلووات:</span>
-            {userMode ? (
-              <span className="font-bold">{kwhPrice} ريال</span>
-            ) : kwhEdit === null ? (
-              <button
-                type="button"
-                onClick={() => setKwhEdit(String(kwhPrice))}
-                className="rounded-lg border bg-card px-2 py-1 font-bold"
-              >
-                {kwhPrice} ريال
-              </button>
-            ) : (
-              <>
-                <input
-                  autoFocus
-                  value={kwhEdit}
-                  onChange={(e) => setKwhEdit(e.target.value.replace(/[^\d.]/g, ""))}
-                  inputMode="decimal"
-                  className="w-16 rounded-lg border bg-card px-2 py-1"
-                />
+          {!userMode && (
+            <div className="flex items-center gap-1 text-xs">
+              <span className="text-muted-foreground">سعر الكيلووات:</span>
+              {kwhEdit === null ? (
                 <button
                   type="button"
-                  onClick={saveKwhPrice}
-                  className="rounded-lg bg-primary px-2 py-1 font-bold text-primary-foreground"
+                  onClick={() => setKwhEdit(String(kwhPrice))}
+                  className="rounded-lg border bg-card px-2 py-1 font-bold"
                 >
-                  حفظ
+                  {kwhPrice} ريال
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setKwhEdit(null)}
-                  className="rounded-lg bg-muted px-2 py-1"
-                >
-                  إلغاء
-                </button>
-              </>
-            )}
-          </div>
+              ) : (
+                <>
+                  <input
+                    autoFocus
+                    value={kwhEdit}
+                    onChange={(e) => setKwhEdit(e.target.value.replace(/[^\d.]/g, ""))}
+                    inputMode="decimal"
+                    className="w-16 rounded-lg border bg-card px-2 py-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={saveKwhPrice}
+                    className="rounded-lg bg-primary px-2 py-1 font-bold text-primary-foreground"
+                  >
+                    حفظ
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setKwhEdit(null)}
+                    className="rounded-lg bg-muted px-2 py-1"
+                  >
+                    إلغاء
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
         {userMode && path === "com" && srcAfter && !srcDone && (
           <ExistingSourceStep
@@ -3748,7 +3748,7 @@ export function QuoteBuilder({
                           حفظ PDF
                         </button>
                       )}
-                      <button onClick={closePreview} className="rounded-md p-1.5 hover:bg-muted">
+                      <button type="button" aria-label="إغلاق عرض السعر" onClick={closePreview} className="rounded-md p-1.5 hover:bg-muted">
                         <X className="h-4 w-4" />
                       </button>
                     </div>

@@ -62,7 +62,7 @@ function CustomerPage() {
       dir="rtl"
       className="flex min-h-screen flex-col bg-background lg:h-screen lg:overflow-hidden"
     >
-      <header className="relative z-[60] flex shrink-0 items-center justify-between gap-2 border-b border-border px-3 py-3">
+      <header className="relative z-40 flex shrink-0 items-center justify-between gap-2 border-b border-border px-3 py-3">
         {showBack ? (
           <Button
             variant="ghost"

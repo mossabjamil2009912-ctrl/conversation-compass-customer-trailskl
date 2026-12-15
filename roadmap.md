@@ -21,3 +21,6 @@
 
 # Assistant catalog/specification requests
 - [x] Separated file requests from textual specifications; corrected HiTHIUM datasheet classification. Verified HiTHIUM PDF download, Suntech file card and live textual specifications in preview; 832 tests passed.
+
+# Quote display and close control
+- [x] Hid the kWh tariff in both wizard paths without changing calculations; mobile browser verified close and reopen in customer/user paths with mocked saves; 28 related tests passed.

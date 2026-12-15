@@ -51,3 +51,4 @@ use the editor.
 - QuoteBuilder normalizes wizard grounding through withWizardGrounding for displayed, saved and generated lines; administrator manual quotes retain their toggle. Why: both customer and team paths require grounding without duplicate charges.
 - Commercial wizard asks night usage before voltage and resolves HV above Formulas.lvMaxNightKwh using total night energy; mirror in the n8n sizing flow and Back. Why: voltage eligibility must use the completed night answer, not hourly load or a default percentage.
 - Assistant file intent excludes specifications-only questions; explicit datasheet titles override legacy library classifications. Why: catalog requests must return files while specification requests reach the textual answer path.
+- Keep the customer header below the z-50 modal layer. Why: quote and study close controls must receive taps on mobile.
