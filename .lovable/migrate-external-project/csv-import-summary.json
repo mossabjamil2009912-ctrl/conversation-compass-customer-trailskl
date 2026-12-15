@@ -31,5 +31,19 @@
   },
   "total_source_rows": 7603,
   "credentials_omitted": 1,
-  "asset_references_rewritten": 0
+  "asset_references_rewritten": 0,
+  "status": "applied_and_verified",
+  "migration": "0010_import_december15_csv_missing_records",
+  "tests_passed": 811,
+  "browser_check": "Station card: 435.9 kWh production and 36% battery",
+  "final_verified_counts": {
+    "customers": 81,
+    "messages": 2320,
+    "quotes": 45,
+    "orders": 5,
+    "system_readings": 3527,
+    "system_daily": 67,
+    "system_alerts": 24,
+    "bot_button_locks": 1006
+  }
 }

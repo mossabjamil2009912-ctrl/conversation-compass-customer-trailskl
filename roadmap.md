@@ -4,8 +4,9 @@
 - [x] Transfer source media into this project.
 - [x] Reconcile monitoring schema.
 - [x] Import 2729 filtered records as the user-approved saved data migration.
-- [ ] Import the approved December 15 CSV archive as an insert-only saved migration; verify source coverage and preservation.
-- [ ] Verify imported historical readings in the running app and record the corrected CSV counts.
+- [x] Import the approved December 15 CSV archive as an insert-only saved migration; all 7603 source keys covered and pre-existing rows preserved.
+- [x] Verify imported station reading in the running app; corrected counts are 2320 messages / 81 customers / 5 orders; all 811 tests pass.
 - [ ] Restore 169 private storage files (blocked: available upload tool requires public access; keep private files private).
 - [x] Verify typecheck, 808 tests, home/station/NOC screens, admin login and Cloud note write.
 - [ ] Configure retained external providers and access secrets (awaiting provider connection/credentials; admin and NOC passwords are saved).
+- [x] Reconnect GitHub API after workspace move and verify repository access.

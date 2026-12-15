@@ -15,10 +15,10 @@
   },
   {
     "capability": "records",
-    "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8",
-    "outcome": "User-approved migration restored 2729 filtered rows across 30 snapshot tables; transactional counts matched. 81 customers, 1000 messages, 45 quotes, 46 stations.",
+    "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8; December 15 user CSV archive (26 tables, 7603 source rows)",
+    "outcome": "Initial 2729-row snapshot retained. Applied user-approved insert-only CSV migration with all source primary keys verified and every pre-existing row checked unchanged. Final counts: customers 81, messages 2320, quotes 45, orders 5, system_readings 3527, system_daily 67, system_alerts 24, bot_button_locks 1006. Multiline CSV records corrected prior overcounts.",
     "status": "verified",
-    "next_action": "Snapshot contains no historical system readings/daily totals/alerts; import those only if supplied."
+    "next_action": "None for supplied rows. Existing values intentionally not overwritten."
   },
   {
     "capability": "uploaded file bytes",
@@ -44,7 +44,7 @@
   {
     "capability": "external providers",
     "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8",
-    "outcome": "Existing n8n, SMS, telemetry, Firebase push, GitHub and AI code retained. GitHub connected. AI contracts generated for original models; live inference not exercised.",
+    "outcome": "Existing n8n, SMS, telemetry, Firebase push, GitHub and AI code retained. GitHub API reconnected after workspace move; source repository read returned HTTP 200. AI contracts generated for original models; live inference not exercised.",
     "status": "pending",
     "next_action": "Connect n8n and supply retained provider credentials securely; do not treat missing telemetry as working live data."
   },
@@ -58,8 +58,8 @@
   {
     "capability": "verification",
     "source": "b623c334 @ 851fb414; data snapshot 7e2f3471 @ 6b60fdb8",
-    "outcome": "Latest build OK; 135 test files / 808 tests pass. Browser verified home, imported station offline filter, NOC wallboard, admin login and Cloud note write/read; temporary test customer deleted.",
+    "outcome": "Latest build OK; 135 test files / 811 tests pass. CSV parser and preservation tests pass. Browser verified imported station card displays 435.9 kWh and 36% battery. Migration checks confirm source key coverage and preservation of existing records.",
     "status": "partial",
-    "next_action": "Private file downloads and live providers remain unverified; no historical readings included in supplied snapshot."
+    "next_action": "Private file downloads and live providers remain unverified; historical readings are now imported."
   }
 ]
