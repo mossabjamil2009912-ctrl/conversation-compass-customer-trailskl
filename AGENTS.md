@@ -47,3 +47,5 @@ use the editor.
 - CRM engineers portal uses ActsAdmin for approved profiles and pending registration requests; public /acts remains separate. Why: the staff portal manages engineers without exposing customer service workflows.
 - Import source application files without replacing generated Cloud clients, migration history or pinned TanStack runtime versions. Why: imported code must use this project's managed infrastructure.
 - Transfer source-scoped media pointers with lovable-assets and rewrite their references; keep private storage backups outside public paths. Why: foreign pointers do not resolve here and private attachments must not become public.
+- Customer hidden-page advancement selects enabled non-hidden choices and clears reused-container hiding; never select navigation controls. Why: configured defaults must preserve wizard progress and Back.
+- QuoteBuilder normalizes wizard grounding through withWizardGrounding for displayed, saved and generated lines; administrator manual quotes retain their toggle. Why: both customer and team paths require grounding without duplicate charges.

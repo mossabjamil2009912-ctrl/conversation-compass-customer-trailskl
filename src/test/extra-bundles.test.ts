@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extraBundles, offersExtras } from "@/lib/extra-bundles";
+import { extraBundles, offersExtras, withWizardGrounding } from "@/lib/extra-bundles";
 
 const items = [
   {
@@ -37,6 +37,20 @@ const qty = (inv: number) =>
   )!.qty;
 
 describe("extra bundles", () => {
+  const inverter = { key: "INV_DEYE_50K_3P_HV", qty: 2, name: "inverter", price: 1000, unit: null, specs: [] };
+  it.each(["customer", "user"])("includes grounding automatically in the %s wizard, exactly once", () => {
+    const once = withWizardGrounding([inverter], true, items);
+    const twice = withWizardGrounding(once, true, items);
+    expect(twice.filter((l) => l.key === "EXT_GND_SET")).toHaveLength(1);
+    expect(twice.find((l) => l.key === "EXT_GND_CABLE_10")?.qty).toBe(40);
+    expect(twice.reduce((n, l) => n + l.price * l.qty, 0)).toBe(2300);
+    expect(twice.some((l) => l.key === "EXT_LP_CABLE_25")).toBe(false);
+  });
+  it("keeps manual quotes and noneligible inverters unchanged", () => {
+    expect(withWizardGrounding([inverter], false, items)).toEqual([inverter]);
+    const small = { ...inverter, key: "INV_DEYE_16K_3P" };
+    expect(withWizardGrounding([small], true, items)).toEqual([small]);
+  });
   it("grounding/lightning: ×1 for 1, ×2 for 2, ×4 for 3 or 4 inverters", () => {
     expect([qty(1), qty(2), qty(3), qty(4)]).toEqual([20, 40, 80, 80]);
   });

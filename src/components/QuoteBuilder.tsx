@@ -99,6 +99,7 @@ import {
   isExtraKey,
   MOUNT_PREFIX,
   offersExtras,
+  withWizardGrounding,
   type ExtraSel,
 } from "@/lib/extra-bundles";
 import { SYS_PICK, isSoon, soonNotice } from "@/lib/quote-systems";
@@ -1020,7 +1021,7 @@ export function QuoteBuilder({
   const [batDone, setBatDone] = useState(false);
   const [extrasDone, setExtrasDone] = useState(false); // user mode: grounding / lightning / mounts step answered
   const [extraSel, setExtraSel] = useState<ExtraSel>({
-    gnd: false,
+    gnd: userMode,
     lp: false,
     mount: null,
     grid: false,
@@ -1109,7 +1110,7 @@ export function QuoteBuilder({
     const k = items.some((r) => r.key === l.key) ? l.key : catalogKeyFor(l);
     return items.find((r) => r.key === k)?.category;
   };
-  const chosen = orderLines(Object.values(lines), catOfLine);
+  const chosen = orderLines(withWizardGrounding(Object.values(lines), userMode, items), catOfLine);
   const total = chosen.reduce((s, l) => s + l.price * l.qty, 0);
   const countIn = (k: string) =>
     chosen.filter((l) =>
@@ -1259,7 +1260,7 @@ export function QuoteBuilder({
       setMsg(null);
       return;
     }
-    src = orderLines(src, catOfLine);
+    src = orderLines(withWizardGrounding(src, userMode, items), catOfLine);
     setBusy(true);
     setMsg("جارٍ إنشاء ملف PDF...");
     try {
@@ -1466,7 +1467,7 @@ export function QuoteBuilder({
     setHvBase(null);
     setBatDone(false);
     setExtrasDone(false);
-    setExtraSel({ gnd: false, lp: false, mount: null, grid: false });
+    setExtraSel({ gnd: userMode, lp: false, mount: null, grid: false });
   };
   function loadPreset(p0: Preset) {
     const ed = F.mode === "ranges" ? F.presetItems[p0.title] : undefined; // edits apply only when ranges is the active (✓) system
@@ -1607,6 +1608,7 @@ export function QuoteBuilder({
   };
   const gridItem = gridFor(Object.values(lines).filter((l) => !isExtraKey(l.key, items)));
   const applyExtras = (sel: ExtraSel, show: boolean) => {
+    if (userMode) sel = { ...sel, gnd: true };
     const base = Object.values(lines).filter((l) => !isExtraKey(l.key, items));
     const nInv = base.reduce((n, l) => n + (/^INV_/.test(l.key) ? l.qty : 0), 0);
     const nPan = base.reduce((n, l) => n + (catOfKey(l.key) === "panels" ? l.qty : 0), 0);
@@ -1769,7 +1771,7 @@ export function QuoteBuilder({
     setBatDone(false);
     setPendPick(null);
     setExtrasDone(false);
-    setExtraSel({ gnd: false, lp: false, mount: null, grid: false });
+    setExtraSel({ gnd: userMode, lp: false, mount: null, grid: false });
     setEq(null);
     setBrandPick(null);
     setBrandSel(null);
@@ -3050,9 +3052,9 @@ export function QuoteBuilder({
               {(
                 [
                   ["gnd", "بند التأريض"],
-                  ["lp", "بند مانعات الصواعق"],
+                  ["lp", "بند مانعات الصواعق (اختياري)"],
                 ] as const
-              ).map(([k, label]) => (
+              ).filter(([k]) => !userMode || k !== "gnd").map(([k, label]) => (
                 <button
                   key={k}
                   type="button"
@@ -3071,7 +3073,7 @@ export function QuoteBuilder({
                   onClick={() => applyExtras({ ...extraSel, grid: !extraSel.grid }, !userMode)}
                   className={`rounded-lg border px-3 ${userMode ? "py-3 text-sm" : "py-1 text-xs"} font-semibold ${extraSel.grid ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}
                 >
-                  {extraSel.grid ? "✓ " : ""}بند لوحة AC Protection Grid
+                  {extraSel.grid ? "✓ " : ""}لوحة توزيع المولد او الشبكة(اختياري)
                 </button>
               )}
               {mountItems.length > 0 && (
@@ -3086,7 +3088,7 @@ export function QuoteBuilder({
                   }
                   className={`rounded-lg border px-3 ${userMode ? "py-3 text-sm" : "py-1 text-xs"} font-semibold ${extraSel.mount ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}
                 >
-                  {extraSel.mount ? "✓ " : ""}بند قواعد الألواح
+                  {extraSel.mount ? "✓ " : ""}بند قواعد الألواح (اختياري)
                 </button>
               )}
             </div>

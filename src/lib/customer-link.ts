@@ -17,6 +17,17 @@ export function visId(kind: "b" | "p", label: string): string {
   return `${kind}:${label.replace(/\s+/g, " ").trim().slice(0, 80)}`;
 }
 
+/** Hidden pages use a choice the administrator left enabled, never a navigation control. */
+export function pageChoice<T extends { label: string; disabled: boolean }>(
+  choices: T[],
+  hidden: ReadonlySet<string>,
+): T | undefined {
+  return choices.find((c) =>
+    !!c.label.trim() && !c.disabled && !hidden.has(visId("b", c.label)) &&
+    !/^(رجوع|الرجوع|عودة)$|—\s*تغيير$/.test(c.label.trim()),
+  );
+}
+
 export function toggleHidden(v: Visibility, id: string, show: boolean): Visibility {
   const set = new Set(v.hidden);
   if (show) set.delete(id);

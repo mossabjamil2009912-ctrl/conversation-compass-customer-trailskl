@@ -10,3 +10,8 @@
 - [x] Verify typecheck, 808 tests, home/station/NOC screens, admin login and Cloud note write.
 - [ ] Configure retained external providers and access secrets (awaiting provider connection/credentials; admin and NOC passwords are saved).
 - [x] Reconnect GitHub API after workspace move and verify repository access.
+
+# Quote-path controls
+- [x] Hidden customer pages advance using the enabled visible choice, including inverter/battery choices and Back (browser verified with local response-only settings).
+- [x] Grounding is included automatically without a toggle in customer and user paths; updated optional labels and preserved existing eligibility.
+- [x] Verified 819 tests, customer inverter/battery skip and Back/revisit in the browser; grounding normalization tested for both wizard modes.

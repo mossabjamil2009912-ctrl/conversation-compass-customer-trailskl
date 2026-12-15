@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseVisibility, toggleHidden, visId } from "@/lib/customer-link";
+import { pageChoice, parseVisibility, toggleHidden, visId } from "@/lib/customer-link";
 import {
   makeCustomerToken,
   readCustomerToken,
@@ -7,6 +7,15 @@ import {
 } from "@/lib/customer-link.server";
 
 describe("customer link", () => {
+  it("skips a hidden brand page using the brand left enabled, not the first button", () => {
+    const choices = ["الماركة: سوليس — تغيير", "سوليس", "دايا", "رجوع"].map((label) => ({ label, disabled: false }));
+    expect(pageChoice(choices, new Set([visId("b", "سوليس")]))?.label).toBe("دايا");
+  });
+  it("uses the enabled battery choice and never chooses disabled or hidden buttons", () => {
+    const choices = [{ label: "بطارية أ", disabled: true }, { label: "بطارية ب", disabled: false }, { label: "بطارية ج", disabled: false }];
+    expect(pageChoice(choices, new Set([visId("b", "بطارية ب")]))?.label).toBe("بطارية ج");
+    expect(pageChoice(choices, new Set([visId("b", "بطارية ب"), visId("b", "بطارية ج")]))).toBeUndefined();
+  });
   it("unticking hides an item and ticking shows it again", () => {
     const id = visId("b", "مخطط SLD");
     const off = toggleHidden({ hidden: [] }, id, false);

@@ -21,6 +21,7 @@ export type ExtraLine = {
   price: number;
   qty: number;
   specs: string[];
+  auto?: boolean;
 };
 
 export const EXTRA_CATS = { gnd: "grounding", lp: "lightning" } as const;
@@ -81,3 +82,15 @@ export const isExtraKey = (k: string, items: ExtraItem[]) =>
       i.key === k &&
       (i.category === EXTRA_CATS.gnd || i.category === EXTRA_CATS.lp || i.category === GRID_CAT),
   );
+
+/** Customer and team wizards include grounding wherever extra bundles are eligible. */
+export function withWizardGrounding<T extends ExtraLine>(
+  lines: T[],
+  wizard: boolean,
+  items: ExtraItem[],
+): (T | ExtraLine)[] {
+  if (!wizard || !offersExtras(lines)) return lines;
+  const base = lines.filter((l) => !items.some((i) => i.key === l.key && i.category === EXTRA_CATS.gnd));
+  const inverters = base.reduce((n, l) => n + (/^INV_/.test(l.key) ? l.qty : 0), 0);
+  return [...base, ...extraBundles({ gnd: true, lp: false, mount: null }, inverters, 0, items)];
+}
