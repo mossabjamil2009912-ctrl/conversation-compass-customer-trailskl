@@ -8,7 +8,7 @@
 - [x] Verify imported station reading in the running app; corrected counts are 2320 messages / 81 customers / 5 orders; all 811 tests pass.
 - [ ] Restore 169 private storage files (blocked: available upload tool requires public access; keep private files private).
 - [x] Verify typecheck, 808 tests, home/station/NOC screens, admin login and Cloud note write.
-- [ ] Configure retained external providers and access secrets (awaiting provider connection/credentials; admin and NOC passwords are saved).
+- [ ] Verify external provider readings and messages (credentials saved previously; GitHub and n8n reconnected in the new workspace, provider runtime checks still pending).
 - [x] Reconnect GitHub API after workspace move and verify repository access.
 
 # Quote-path controls
@@ -20,4 +20,4 @@
 - [x] Added editable total-night kWh limit and commercial night choice before voltage; browser verified 45 boundary, automatic HV skip, Back and changed limit. Bot parity and hourly sums tested; 825 tests passed.
 
 # Assistant catalog/specification requests
-- [ ] Separate file requests from textual specifications, correct HiTHIUM datasheet classification, and verify both in tests and preview.
+- [x] Separated file requests from textual specifications; corrected HiTHIUM datasheet classification. Verified HiTHIUM PDF download, Suntech file card and live textual specifications in preview; 832 tests passed.
