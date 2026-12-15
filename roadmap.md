@@ -18,3 +18,6 @@
 
 # Night-energy voltage limit
 - [x] Added editable total-night kWh limit and commercial night choice before voltage; browser verified 45 boundary, automatic HV skip, Back and changed limit. Bot parity and hourly sums tested; 825 tests passed.
+
+# Assistant catalog/specification requests
+- [ ] Separate file requests from textual specifications, correct HiTHIUM datasheet classification, and verify both in tests and preview.

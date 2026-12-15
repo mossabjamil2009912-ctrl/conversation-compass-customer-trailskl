@@ -15,5 +15,9 @@ export type LibraryEntry = {
   media_type: string;
 };
 
-export const libraryEntries: LibraryEntry[] = entries;
+// Explicit datasheet titles take precedence over legacy imported classifications.
+export const libraryEntries: LibraryEntry[] = entries.map((entry) => ({
+  ...entry,
+  doc_type: /datasheet|data ?sheet/i.test(entry.title) ? "datasheet" : entry.doc_type,
+}));
 export const libraryEntry = (id: string) => libraryEntries.find((entry) => entry.id === id);

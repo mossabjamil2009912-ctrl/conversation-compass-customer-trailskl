@@ -26,6 +26,7 @@ const digits = (s: string) =>
 const brandOf = (s: string) => BRANDS.find(([r]) => r.test(s))?.[1] ?? null;
 
 export function documentType(text: string): string {
+  if (/datasheet|data ?sheet|داتا ?شيت|داتاشيت/i.test(text)) return "datasheet";
   if (/فيديو|فديو|video/i.test(text)) return "video";
   if (/شهاد|مطابق|certificate|declaration/i.test(text)) return "certificate";
   if (/توافق|compatibility|matching/i.test(text)) return "compatibility";
@@ -40,7 +41,7 @@ export function documentType(text: string): string {
 export function parseCatalogRequest(text: string): { brand: string; kw: number | null } | null {
   const t = digits(text);
   if (
-    !/كتالوج|كاتالوج|كتلوج|كتالوك|كاتلوج|كتالوق|داتا ?شيت|داتاشيت|datasheet|data ?sheet|catalog|بروشور|مواصفات|نشرة|دليل|دليلات|manual|شهاد|certificate|فيديو|فديو|video|ضمان|warranty|توافق|compatibility|guide|إرشاد|ارشاد|طريقة التركيب|تركيب/i.test(
+    !/كتالوج|كاتالوج|كتلوج|كتالوك|كاتلوج|كتالوق|داتا ?شيت|داتاشيت|datasheet|data ?sheet|catalog|بروشور|نشرة|دليل|دليلات|manual|شهاد|certificate|فيديو|فديو|video|ضمان|warranty|توافق|compatibility|guide|إرشاد|ارشاد|طريقة التركيب|تركيب/i.test(
       t,
     )
   )

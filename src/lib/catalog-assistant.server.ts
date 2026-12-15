@@ -35,7 +35,7 @@ export const brandAlias = (s: string) =>
     .replace(/دا[يى]|ديي|ديا[يى]/g, " Deye ")
     .replace(/سول[يى][سز]/g, " Solis ")
     .replace(/بايلونتك|بيلونتك|بايلون/g, " Pylontech ")
-    .replace(/سانتك|صنتك/g, " Suntech ")
+    .replace(/سانتك|سنتك|صنتك|صن تك|سن تك/g, " Suntech ")
     .replace(/هايث[يى]وم|ه[يى]ث[يى]وم/g, " HiTHIUM ")
     .replace(/ل[يى] ?باور/g, " Li Power ")
     .replace(/ف[يى]دوس/g, " FIDUS ")

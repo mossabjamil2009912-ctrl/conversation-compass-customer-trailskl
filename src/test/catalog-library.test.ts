@@ -62,6 +62,34 @@ describe("request spellings", () => {
     const { parseCatalogRequest } = await import("@/lib/catalog-pick");
     expect(parseCatalogRequest("داتاشيت سولس 50")?.brand).toBe("solis");
     expect(parseCatalogRequest("بروشور بيلون 16")?.brand).toBe("pylontech");
-    expect(parseCatalogRequest("مواصفات لاي باور 5")?.brand).toBe("lipower");
+    expect(parseCatalogRequest("مواصفات لاي باور 5")).toBeNull();
+  });
+});
+
+describe("requested response format", () => {
+  it("sends the HiTHIUM datasheet when its catalog is requested", () => {
+    const request = parseCatalogRequest("كتالوج هيثيوم");
+    expect(request).toEqual({ brand: "hithium", kw: null });
+    const result = pickCatalog(libraryEntries, "hithium", null);
+    expect(result.kind).toBe("one");
+    if (result.kind === "one") {
+      expect(result.cat.title).toMatch(/HiTHIUM.*Datasheet/);
+      expect(libraryEntry(result.cat.id)?.file_url).toMatch(/^\/__l5e\/assets-v1\//);
+    }
+  });
+  it("sends the matching Suntech catalog file", () => {
+    const request = parseCatalogRequest("كتالوج سنتك 720");
+    expect(request).toEqual({ brand: "suntech", kw: 720 });
+    const result = pickCatalog(libraryEntries, "suntech", 720);
+    expect(result.kind).toBe("one");
+    if (result.kind === "one")
+      expect(libraryEntry(result.cat.id)?.file_url).toMatch(/^\/__l5e\/assets-v1\//);
+  });
+  it.each(["مواصفات هيثيوم", "مواصفات سنتك 720", "ما مواصفات دايا 50؟", "Solis 50 specifications"])(
+    "leaves %s to the textual answer path",
+    (text) => expect(parseCatalogRequest(text)).toBeNull(),
+  );
+  it("still sends a file when the user explicitly requests a catalog with specifications", () => {
+    expect(parseCatalogRequest("أرسل كتالوج مواصفات سنتك 720")?.brand).toBe("suntech");
   });
 });
