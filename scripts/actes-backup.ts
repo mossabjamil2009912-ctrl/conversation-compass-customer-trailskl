@@ -1,6 +1,54 @@
 // Offline preparation only: this module is never imported by the application.
 export type BackupTable = { name: string; columns: string[]; rows: (string | null)[][] };
 
+export type CsvColumn = { type: string; nullable: boolean; generated?: boolean };
+
+// Cloud CSV exports use semicolons and JSON arrays, not PostgreSQL COPY arrays.
+export function parseCsv(name: string, text: string, schema: Record<string, CsvColumn>): BackupTable {
+  const records: (string | null)[][] = [];
+  let row: (string | null)[] = [], value = "", quoted = false, wasQuoted = false, closed = false;
+  const field = () => { row.push(value === "" && !wasQuoted ? null : value); value = ""; wasQuoted = false; closed = false; };
+  const record = () => { field(); records.push(row); row = []; };
+  const source = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    if (quoted) {
+      if (c === '"' && source[i + 1] === '"') { value += '"'; i++; }
+      else if (c === '"') { quoted = false; closed = true; }
+      else value += c;
+    } else if (c === '"' && value === "" && !closed) { quoted = true; wasQuoted = true; }
+    else if (c === ";") field();
+    else if (c === "\n" || c === "\r") { record(); if (c === "\r" && source[i + 1] === "\n") i++; }
+    else { if (closed || c === '"') throw new Error(`Invalid CSV quoting in ${name}`); value += c; }
+  }
+  if (quoted) throw new Error(`Unclosed CSV quote in ${name}`);
+  if (row.length || value !== "" || wasQuoted) record();
+  const header = records.shift();
+  if (!header?.length || header.some((c) => !c || !/^\w+$/.test(c))) throw new Error(`Invalid CSV header in ${name}`);
+  const columns = header.map((c) => c!);
+  if (new Set(columns).size !== columns.length || columns.some((c) => !schema[c])) throw new Error(`Unknown CSV columns in ${name}`);
+  const indexes = columns.map((column, index) => ({ column, index })).filter(({ column }) => column !== "fts" && !schema[column]?.generated);
+  const rows = records.map((values) => {
+    if (values.length !== columns.length) throw new Error(`Invalid CSV column count in ${name}`);
+    return indexes.map(({ column, index }) => {
+      const spec = schema[column];
+      if (!spec) throw new Error(`Missing schema for ${name}.${column}`);
+      let v = values[index] ?? null;
+      if (v === null && !spec.nullable && spec.type === "text") v = "";
+      if (v === null) return null;
+      if (spec.type === "ARRAY") {
+        const array: unknown = JSON.parse(v);
+        if (!Array.isArray(array) || array.some((item) => item !== null && typeof item !== "string" && typeof item !== "number")) throw new Error(`Invalid array in ${name}.${column}`);
+        return `{${array.map((item) => item === null ? "NULL" : `"${String(item).replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`).join(",")}}`;
+      }
+      if (spec.type === "jsonb" || spec.type === "json") { JSON.parse(v); return v; }
+      if (["numeric", "integer", "bigint", "double precision", "real", "boolean"].includes(spec.type)) return v.trim();
+      return v;
+    });
+  });
+  return { name, columns: indexes.map(({ column }) => column), rows };
+}
+
 export function decodeCopyValue(value: string): string | null {
   if (value === String.raw`\N`) return null;
   return value.replace(/\\([0-7]{1,3}|x[0-9a-fA-F]{1,2}|.)/gs, (_, escape: string) => {

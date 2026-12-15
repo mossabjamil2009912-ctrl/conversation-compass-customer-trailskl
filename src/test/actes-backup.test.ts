@@ -1,7 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { decodeCopyValue, orderTables, parseBackup, prepareMerge } from "../../scripts/actes-backup";
+import { decodeCopyValue, orderTables, parseBackup, parseCsv, prepareMerge } from "../../scripts/actes-backup";
 
 describe("ACTES insert-only backup migration", () => {
+  it("counts multiline messages as one record and preserves semicolons and escaped quotes", () => {
+    const table = parseCsv("messages", 'id;text\r\n1;"first; line\nsecond ""quoted"" line"\r\n2;""\r\n3;\r\n', { id: { type: "text", nullable: false }, text: { type: "text", nullable: true } });
+    expect(table.rows).toEqual([["1", 'first; line\nsecond "quoted" line'], ["2", ""], ["3", null]]);
+  });
+  it("converts exported JSON arrays and trims only numeric cells", () => {
+    const arrayCell = JSON.stringify(["A\\B", 'C"D']).replaceAll('"', '""');
+    const table = parseCsv("system_readings", `id;fault_codes;detail\n\t12;"${arrayCell}";"  text  "\n`, { id: { type: "bigint", nullable: false }, fault_codes: { type: "ARRAY", nullable: false }, detail: { type: "text", nullable: false } });
+    expect(table.rows[0]).toEqual(["12", '{"A\\\\B","C\\"D"}', "  text  "]);
+  });
+  it("rejects malformed CSV instead of silently losing data", () => {
+    const schema = { id: { type: "text", nullable: false } };
+    expect(() => parseCsv("messages", 'id\n"unclosed', schema)).toThrow("Unclosed CSV quote");
+    expect(() => parseCsv("messages", "id\n1;2\n", schema)).toThrow("Invalid CSV column count");
+    expect(() => parseCsv("messages", "unknown\n1\n", schema)).toThrow("Unknown CSV columns");
+  });
   it("adds missing records without updating or deleting matching records", () => {
     const { sql } = prepareMerge([{ name: "catalog_items", columns: ["key", "name"], rows: [["existing", "new name"], ["missing", "added name"]] }]);
     expect(sql).toContain("ON CONFLICT DO NOTHING;");
