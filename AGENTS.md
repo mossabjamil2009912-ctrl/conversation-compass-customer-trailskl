@@ -50,3 +50,4 @@ use the editor.
 - Customer hidden-page advancement selects enabled non-hidden choices and clears reused-container hiding; never select navigation controls. Why: configured defaults must preserve wizard progress and Back.
 - QuoteBuilder normalizes wizard grounding through withWizardGrounding for displayed, saved and generated lines; administrator manual quotes retain their toggle. Why: both customer and team paths require grounding without duplicate charges.
 - Commercial wizard asks night usage before voltage and resolves HV above Formulas.lvMaxNightKwh using total night energy; mirror in the n8n sizing flow and Back. Why: voltage eligibility must use the completed night answer, not hourly load or a default percentage.
+- Assistant file intent excludes specifications-only questions; explicit datasheet titles override legacy library classifications. Why: catalog requests must return files while specification requests reach the textual answer path.

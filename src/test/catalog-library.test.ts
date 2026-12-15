@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { libraryEntries, libraryEntry } from "@/lib/catalog-library";
-import { pickCatalog } from "@/lib/catalog-pick";
+import { parseCatalogRequest, pickCatalog } from "@/lib/catalog-pick";
 import catalogs from "../../data/backup/catalogs.json";
 
 describe("restored product library", () => {
