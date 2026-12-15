@@ -13,8 +13,8 @@
   "background_color": "#1f1f21",
   "theme_color": "#1f1f21",
   "icons": [
-    { "src": "/__l5e/assets-v1/06d60214-4284-43ff-8017-cbd8e3a33811/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/__l5e/assets-v1/01b3b873-a46a-4507-a566-047c6c23f0f9/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/__l5e/assets-v1/01b3b873-a46a-4507-a566-047c6c23f0f9/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/__l5e/assets-v1/4811944b-2532-42ad-97ab-6a194da6929f/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/__l5e/assets-v1/586d9873-2c63-478a-9994-d1ff580c1101/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/__l5e/assets-v1/586d9873-2c63-478a-9994-d1ff580c1101/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/public/header-image")({
               },
             });
         }
-        return Response.redirect(new URL("/__l5e/assets-v1/964f8d10-e463-4e27-8f9b-bbbddbbde036/quote-header.jpg", request.url).toString(), 302);
+        return Response.redirect(new URL("/__l5e/assets-v1/cfacc1eb-4c95-4209-a1c2-3e53d590b619/quote-header.jpg", request.url).toString(), 302);
       },
     },
   },
