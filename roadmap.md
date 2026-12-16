@@ -35,5 +35,7 @@
 - [x] Adapt the existing n8n quote branch, preserving other services and durable session state.
 - [x] Verify paths, hidden defaults, Back, voltage, grounding and WhatsApp transport; authenticated live API reached results; mobile customer path and signed bot continuation reached the same quote/study/purchase buttons and Back without test writes.
 
-- [x] Save/select the encrypted n8n Header Auth credential; prepare updated workflow. Keep the active bot unchanged: n8n PUT publishes immediately, so application of this prepared update awaits app publication.
+- [x] Reconnect GitHub API and n8n after workspace moves; save/select the encrypted n8n Header Auth credential; prepare updated workflow. Keep the active bot unchanged: n8n PUT publishes immediately, so application of this prepared update awaits app publication.
 - [ ] Publish app / activate updated bot only with explicit approval; live WhatsApp delivery awaits this.
+
+- [x] Final verification: 141 test files / 869 tests passed; build OK; signed continuation, result actions and Back browser verified.
