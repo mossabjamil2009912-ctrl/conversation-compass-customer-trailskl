@@ -2,12 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 const adapter = readFileSync("n8n/customer-step-adapter.js", "utf8");
 const prepare = readFileSync("n8n/customer-step-prepare.js", "utf8");
+const flowHelpers = readFileSync("n8n/customer-flow.js", "utf8");
 function run(session: Record<string, unknown>, text: string, api: unknown) {
   return new Function(
     "session",
     "text",
     "api",
-    `var pump_capacity=session.pump_capacity||'',step=session.step||'welcome_services',phone='967700000000',message_id='test',phone_number_id='test',now='test',customer_name=session.customer_name||'',quote_number='',menu_choice='',system_type='',phase_type='',peak_load='',quote_items=[],project_type='';function $(name){return {first:function(){if(!api)throw new Error('failed');return {json:api}}}}function packQuoteContext(){return 'test-context'}${adapter};return null;`,
+    `${flowHelpers};var pump_capacity=session.pump_capacity||'',step=session.step||'welcome_services',phone='967700000000',message_id='test',phone_number_id='test',now='test',customer_name=session.customer_name||'',quote_number='',menu_choice='',system_type='',phase_type='',peak_load='',quote_items=[],project_type='';function $(name){return {first:function(){if(!api)throw new Error('failed');return {json:api}}}}function packQuoteContext(){return 'test-context'}${adapter};return null;`,
   )(session, text, api)?.[0]?.json;
 }
 const initial = {
@@ -84,7 +85,7 @@ describe("n8n shared customer adapter", () => {
     const runPrep = new Function(
       "savedSession",
       "message",
-      `function $(n){return {first:()=>({json:n==='Get Session'?savedSession:message})}}const $input={first:()=>({json:{}})};${prepare}`,
+      `${flowHelpers};function $(n){return {first:()=>({json:n==='Get Session'?savedSession:message})}}const $input={first:()=>({json:{}})};${prepare}`,
     );
     expect(runPrep({ step: "sup_device" }, { text: "1" })[0].json.use_customer_step).toBe(false);
     expect(

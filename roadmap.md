@@ -1,3 +1,9 @@
+# WhatsApp writing forms
+- [x] Prepare dynamic writing forms and bind submitted answers to the existing customer quote session.
+- [x] Verify 35 focused tests, generated node syntax, repeatable generation and a fresh live workflow diff: only the three intended nodes change; existing connections and credentials remain intact.
+- [ ] Publish and validate the Flow in Meta, configure its real Flow ID, then apply the adapter to a fresh active n8n export (waiting on Meta account access / published Flow ID).
+- [ ] Verify actual form opening and delivery on an authorized WhatsApp phone after activation.
+
 # Import requested latest version
 - [x] Select b623c334 at 851fb414 and retain the latest data snapshot.
 - [x] Copy latest application code without source secrets or repository metadata.

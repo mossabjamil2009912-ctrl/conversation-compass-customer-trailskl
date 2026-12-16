@@ -14,6 +14,7 @@ var __cqResume =
   ["qnext_ask", "rep_next", "buy_ask"].indexOf(step) >= 0 &&
   !/^aq_|^buy_|^study_|^sld_/.test(text);
 if (text !== "0" && (__cqEntry || /^cq_/.test(step) || __cqResume)) {
+  try { text = $("Prepare Customer Step").first().json.customer_flow_input || text; } catch (e) {}
   var __cqInput = __cqEntry && step !== "menu_sys3" ? "" : text;
   var __cqState =
     __cqEntry && step !== "menu_sys3"
@@ -60,8 +61,6 @@ if (text !== "0" && (__cqEntry || /^cq_/.test(step) || __cqResume)) {
       },
     ];
   }
-  pump_capacity =
-    "CQ1:" + JSON.stringify({ state: __cqResult.state, draft: __cqResult.draft || {} });
   var __cqAction = __cqResult.selectedAction || "";
   var __cqSend = false;
   var __cqPayload = __cqResult.wa_payload;
@@ -71,6 +70,7 @@ if (text !== "0" && (__cqEntry || /^cq_/.test(step) || __cqResume)) {
     if (
       String(text).trim().length >= 2 &&
       String(text).trim().length <= 120 &&
+      text !== "__invalid_flow__" &&
       !/^cq:/.test(text)
     ) {
       customer_name = String(text).trim();
@@ -91,6 +91,14 @@ if (text !== "0" && (__cqEntry || /^cq_/.test(step) || __cqResume)) {
     __cqSend = true;
     quote_number = "ACTES-Q-" + Date.now().toString(36).toUpperCase();
   }
+  var __cqFlowId = "";
+  try { __cqFlowId = $vars.ACTES_CUSTOMER_FLOW_ID || ""; } catch (e) {}
+  var __cqFlowStep = __cqStep === "cq_name"
+    ? { id: "name", title: "اكتب اسمك لحفظ عرض السعر", fields: [{ id: "name", label: "الاسم" }] }
+    : __cqResult.step;
+  var __cqFlow = cqFlowPayload(__cqFlowStep, phone, message_id, __cqFlowId, __cqPayload);
+  __cqPayload = __cqFlow.payload;
+  pump_capacity = "CQ1:" + JSON.stringify(Object.assign({ state: __cqResult.state, draft: __cqResult.draft || {} }, __cqFlow.flow ? { flow: __cqFlow.flow } : {}));
   var __cqItems = (__cqResult.lines || []).map(function (l) {
     return {
       key: l.key,

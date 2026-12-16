@@ -22,12 +22,14 @@ const resume =
   !/^aq_|^buy_|^study_|^sld_/.test(text);
 const use_customer_step = text !== "0" && (entry || step.startsWith("cq_") || resume);
 if (entry && step !== "menu_sys3") saved = { state: { answers: [] }, draft: {} };
-const input = step === "cq_name" || (entry && step !== "menu_sys3") ? "" : text;
+const normalizedInput = cqFlowInput(incoming, saved);
+const input = step === "cq_name" || (entry && step !== "menu_sys3") ? "" : normalizedInput;
 return [
   {
     json: {
       ...$input.first().json,
       use_customer_step,
+      customer_flow_input: normalizedInput,
       customer_step_request: {
         phone: incoming.phone,
         state: saved.state,

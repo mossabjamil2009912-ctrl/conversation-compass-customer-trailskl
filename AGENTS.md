@@ -60,3 +60,4 @@ use the editor.
 - Signed customer continuations bind answers to the verified customer phone and expire; replay current rules on entry. Why: bot reports reuse the same quote without replacing an administrator session.
 - Customer result study labels and eligibility share `customer-result-actions.ts` / `report-spec.ts` with UserReports and the bot. Why: result menus must not invent buttons absent from the customer page.
 - Keep pre-deployment n8n backups in `n8n/backups` with embedded tokens redacted and conversation state excluded; build live updates from a fresh export. Why: rollback must preserve services without exposing secrets or customer data.
+- WhatsApp writing forms are presentation-only and use the live quote fields; bind replies to the per-phone CQ1 token and expiry, and activate only with a published Flow ID. Why: forms must not create independent quote rules or let stale submissions advance another step.
