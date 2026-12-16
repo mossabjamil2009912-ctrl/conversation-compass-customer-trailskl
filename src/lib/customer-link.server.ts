@@ -26,3 +26,40 @@ export function validCustomerSettingsPassword(
     b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+/** Signed quote answers, tied to the existing customer token and valid for one day. */
+export function makeCustomerQuoteState(phone: string, state: unknown, secret: string | undefined) {
+  if (!secret) throw new Error("missing secret");
+  const body = Buffer.from(
+    JSON.stringify({ phone, state, expires: Date.now() + 86400000 }),
+  ).toString("base64url");
+  return (
+    body +
+    "." +
+    createHmac("sha256", secret)
+      .update("quote:" + body)
+      .digest("base64url")
+  );
+}
+export function readCustomerQuoteState(
+  phone: string,
+  token: string,
+  secret: string | undefined,
+): unknown {
+  if (!secret || token.length > 24000) return null;
+  const [body, signature] = token.split(".");
+  if (!body || !signature) return null;
+  const a = Buffer.from(signature),
+    b = Buffer.from(
+      createHmac("sha256", secret)
+        .update("quote:" + body)
+        .digest("base64url"),
+    );
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+    return parsed.phone === phone && parsed.expires > Date.now() ? parsed.state : null;
+  } catch {
+    return null;
+  }
+}

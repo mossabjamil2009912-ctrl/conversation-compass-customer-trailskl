@@ -1,3 +1,4 @@
+import type { QuoteState } from "@/lib/customer-quote-engine";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SupportAlerts } from "@/components/SupportAlerts";
 import { useServerFn } from "@tanstack/react-start";
@@ -26,7 +27,10 @@ export function CustomerExperience({
   const enter = useServerFn(enterCustomer),
     getVis = useServerFn(getCustomerVisibility),
     saveVis = useServerFn(saveCustomerVisibility);
-  const [ready, setReady] = useState<{ phone: string | null } | null>(null);
+  const [ready, setReady] = useState<{
+    phone: string | null;
+    initialState?: QuoteState | null;
+  } | null>(null);
   const [failed, setFailed] = useState(false);
   const [hidden, setHidden] = useState<string[]>([]);
   const [error, setError] = useState("");
@@ -44,14 +48,21 @@ export function CustomerExperience({
   useEffect(() => enterCustomerMode(), []);
   useEffect(() => {
     let active = true;
-    const t = new URLSearchParams(window.location.search).get("t");
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get("t"),
+      q = params.get("q");
     // Sequential: a parallel call would return an empty session token and overwrite the new one.
-    void (publicEntry ? enter({ data: t ? { t } : {} }) : Promise.resolve({ phone: null }))
+    void (
+      publicEntry
+        ? enter({ data: { ...(t ? { t } : {}), ...(q ? { q } : {}) } })
+        : Promise.resolve({ phone: null })
+    )
       .then(async (r) => [r, await getVis()] as const)
       .then(([r, v]) => {
         if (active) {
           setHidden(v.hidden);
           setReady(r);
+          if ("initialState" in r && r.initialState) setSystems(true);
         }
       })
       .catch(() => {
@@ -97,7 +108,15 @@ export function CustomerExperience({
       <div className="min-h-0 flex-1">
         <CustomerVisLayer editing={editing} hidden={hiddenSet} onToggle={toggle}>
           {systems || editing ? (
-            <QuoteBuilder pw={pw} userMode customerMode presetPhone={ready.phone} />
+            <QuoteBuilder
+              initialQuoteState={ready.initialState ?? undefined}
+              customerHidden={hidden}
+              customerEditing={editing}
+              pw={pw}
+              userMode
+              customerMode
+              presetPhone={ready.phone}
+            />
           ) : (
             <CustomerStart
               canChat={publicEntry}

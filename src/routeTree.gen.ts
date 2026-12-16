@@ -35,6 +35,7 @@ import { Route as ApiPublicBotOrderRouteImport } from './routes/api/public/bot-o
 import { Route as ApiPublicBotOrderStatusRouteImport } from './routes/api/public/bot-order-status'
 import { Route as ApiPublicBotPausedRouteImport } from './routes/api/public/bot-paused'
 import { Route as ApiPublicBotReportRequestRouteImport } from './routes/api/public/bot-report-request'
+import { Route as ApiPublicBotStepRouteImport } from './routes/api/public/bot-step'
 import { Route as ApiPublicBotTicketRouteImport } from './routes/api/public/bot-ticket'
 import { Route as ApiPublicCatalogAssistantRouteImport } from './routes/api/public/catalog-assistant'
 import { Route as ApiPublicCatalogCoverRouteImport } from './routes/api/public/catalog-cover'
@@ -181,6 +182,11 @@ const ApiPublicBotReportRequestRoute =
     path: '/api/public/bot-report-request',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicBotStepRoute = ApiPublicBotStepRouteImport.update({
+  id: '/api/public/bot-step',
+  path: '/api/public/bot-step',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicBotTicketRoute = ApiPublicBotTicketRouteImport.update({
   id: '/api/public/bot-ticket',
   path: '/api/public/bot-ticket',
@@ -280,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/api/public/bot-order-status': typeof ApiPublicBotOrderStatusRoute
   '/api/public/bot-paused': typeof ApiPublicBotPausedRoute
   '/api/public/bot-report-request': typeof ApiPublicBotReportRequestRoute
+  '/api/public/bot-step': typeof ApiPublicBotStepRoute
   '/api/public/bot-ticket': typeof ApiPublicBotTicketRoute
   '/api/public/catalog-assistant': typeof ApiPublicCatalogAssistantRoute
   '/api/public/catalog-cover': typeof ApiPublicCatalogCoverRoute
@@ -320,6 +327,7 @@ export interface FileRoutesByTo {
   '/api/public/bot-order-status': typeof ApiPublicBotOrderStatusRoute
   '/api/public/bot-paused': typeof ApiPublicBotPausedRoute
   '/api/public/bot-report-request': typeof ApiPublicBotReportRequestRoute
+  '/api/public/bot-step': typeof ApiPublicBotStepRoute
   '/api/public/bot-ticket': typeof ApiPublicBotTicketRoute
   '/api/public/catalog-assistant': typeof ApiPublicCatalogAssistantRoute
   '/api/public/catalog-cover': typeof ApiPublicCatalogCoverRoute
@@ -362,6 +370,7 @@ export interface FileRoutesById {
   '/api/public/bot-order-status': typeof ApiPublicBotOrderStatusRoute
   '/api/public/bot-paused': typeof ApiPublicBotPausedRoute
   '/api/public/bot-report-request': typeof ApiPublicBotReportRequestRoute
+  '/api/public/bot-step': typeof ApiPublicBotStepRoute
   '/api/public/bot-ticket': typeof ApiPublicBotTicketRoute
   '/api/public/catalog-assistant': typeof ApiPublicCatalogAssistantRoute
   '/api/public/catalog-cover': typeof ApiPublicCatalogCoverRoute
@@ -405,6 +414,7 @@ export interface FileRouteTypes {
     | '/api/public/bot-order-status'
     | '/api/public/bot-paused'
     | '/api/public/bot-report-request'
+    | '/api/public/bot-step'
     | '/api/public/bot-ticket'
     | '/api/public/catalog-assistant'
     | '/api/public/catalog-cover'
@@ -445,6 +455,7 @@ export interface FileRouteTypes {
     | '/api/public/bot-order-status'
     | '/api/public/bot-paused'
     | '/api/public/bot-report-request'
+    | '/api/public/bot-step'
     | '/api/public/bot-ticket'
     | '/api/public/catalog-assistant'
     | '/api/public/catalog-cover'
@@ -486,6 +497,7 @@ export interface FileRouteTypes {
     | '/api/public/bot-order-status'
     | '/api/public/bot-paused'
     | '/api/public/bot-report-request'
+    | '/api/public/bot-step'
     | '/api/public/bot-ticket'
     | '/api/public/catalog-assistant'
     | '/api/public/catalog-cover'
@@ -526,6 +538,7 @@ export interface RootRouteChildren {
   ApiPublicBotOrderStatusRoute: typeof ApiPublicBotOrderStatusRoute
   ApiPublicBotPausedRoute: typeof ApiPublicBotPausedRoute
   ApiPublicBotReportRequestRoute: typeof ApiPublicBotReportRequestRoute
+  ApiPublicBotStepRoute: typeof ApiPublicBotStepRoute
   ApiPublicBotTicketRoute: typeof ApiPublicBotTicketRoute
   ApiPublicCatalogAssistantRoute: typeof ApiPublicCatalogAssistantRoute
   ApiPublicCatalogCoverRoute: typeof ApiPublicCatalogCoverRoute
@@ -725,6 +738,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBotReportRequestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/bot-step': {
+      id: '/api/public/bot-step'
+      path: '/api/public/bot-step'
+      fullPath: '/api/public/bot-step'
+      preLoaderRoute: typeof ApiPublicBotStepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/bot-ticket': {
       id: '/api/public/bot-ticket'
       path: '/api/public/bot-ticket'
@@ -856,6 +876,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBotOrderStatusRoute: ApiPublicBotOrderStatusRoute,
   ApiPublicBotPausedRoute: ApiPublicBotPausedRoute,
   ApiPublicBotReportRequestRoute: ApiPublicBotReportRequestRoute,
+  ApiPublicBotStepRoute: ApiPublicBotStepRoute,
   ApiPublicBotTicketRoute: ApiPublicBotTicketRoute,
   ApiPublicCatalogAssistantRoute: ApiPublicCatalogAssistantRoute,
   ApiPublicCatalogCoverRoute: ApiPublicCatalogCoverRoute,

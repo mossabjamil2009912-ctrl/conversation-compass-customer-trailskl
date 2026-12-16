@@ -28,3 +28,9 @@
 # Exact assistant product answers
 - [x] Return live item-list specifications as text; support model follow-ups and all file-request phrasings.
 - [x] Match Hithium 16 to MaxPower 16; browser verified downloadable PDF, live Solis 50 specs after model selection, and a subsequent catalog request. All 842 tests passed.
+
+# Unified customer / bot quote engine
+- [ ] Extract shared quote calculations and one deterministic step engine.
+- [ ] Connect customer wizard and authenticated bot-step API to the same engine and current visibility.
+- [ ] Adapt the existing n8n quote branch, preserving other services and durable session state.
+- [ ] Verify paths, hidden defaults, Back, voltage, grounding and WhatsApp transport; save workflow update.

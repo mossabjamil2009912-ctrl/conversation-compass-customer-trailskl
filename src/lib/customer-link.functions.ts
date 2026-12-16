@@ -4,10 +4,12 @@ import { parseVisibility } from "./customer-link";
 
 /** Opens the customer link: quote-only session; a valid bot token carries the WhatsApp phone. */
 export const enterCustomer = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ t: z.string().max(80).optional() }).parse(d))
+  .inputValidator((d) =>
+    z.object({ t: z.string().max(80).optional(), q: z.string().max(24000).optional() }).parse(d),
+  )
   .handler(async ({ data }) => {
     const { quoteSession } = await import("./quote-access.server");
-    const { readCustomerToken } = await import("./customer-link.server");
+    const { readCustomerToken, readCustomerQuoteState } = await import("./customer-link.server");
     const { normalizeYemeniPhone } = await import("./study-sms");
     const raw = data.t ? readCustomerToken(data.t, process.env["BOT_INGEST_SECRET"]) : null;
     const phone = raw ? normalizeYemeniPhone(raw) || null : null;
@@ -19,7 +21,14 @@ export const enterCustomer = createServerFn({ method: "POST" })
         ? { mode: "user", customer: true, quoteIds: keep, phone }
         : { mode: "user", customer: true, quoteIds: keep },
     );
-    return { phone };
+    const { quoteStateSchema } = await import("./customer-quote-engine");
+    const initial =
+      raw && data.q
+        ? quoteStateSchema.safeParse(
+            readCustomerQuoteState(raw, data.q, process.env["BOT_INGEST_SECRET"]),
+          )
+        : null;
+    return { phone, initialState: initial?.success ? initial.data : null };
   });
 
 export const getCustomerVisibility = createServerFn({ method: "GET" }).handler(async () => {
