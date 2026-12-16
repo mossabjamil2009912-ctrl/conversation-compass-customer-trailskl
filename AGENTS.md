@@ -63,3 +63,4 @@ use the editor.
 - WhatsApp writing forms are presentation-only and use the live quote fields; bind replies to the per-phone CQ1 token and expiry, and activate only with a published Flow ID. Why: forms must not create independent quote rules or let stale submissions advance another step.
 
 - On import or account migration, read `docs/IMPORT-START-HERE.md` and `docs/SETUP-REQUIREMENTS.json`, request missing secrets through secure cards and reconnect services with user consent; never promise automatic authorization or a current full export from historical snapshots. Why: source archives do not transfer service credentials or account permissions.
+- Clean source exports retain media pointers and test fixtures, keep reviewed schema SQL separate from generated migration history, and exclude customer data archives and secrets. Why: a lean import must preserve dependencies without claiming standalone media or automatic restoration.

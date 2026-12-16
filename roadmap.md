@@ -1,3 +1,9 @@
+# Clean application repository
+- [ ] Create a separate private clean repository; preserve the original backup.
+- [ ] Include runtime source, media references, tests and setup requirements; exclude historical customer exports and duplicate archives.
+- [ ] Verify remote file hashes and explain separate data/service setup.
+- [ ] Decide whether to embed all media bytes (waiting for owner; measured pointer media total ~1.1 GB).
+
 # Private GitHub handoff
 - [x] Save all current tracked source, existing data snapshots/storage mirrors and sanitized current n8n workflows in the approved new private repository.
 - [x] Add import instructions that request secure secret cards and connector authorization in the destination account; do not promise automatic authorization.
