@@ -4,7 +4,8 @@
 - [x] Verify remote source manifest after upload: 1990 source files matched Git blob hashes byte-for-byte, plus transfer manifest; new repository privacy verified as private.
 - [x] Verify the preserved application: 142 test files / 877 tests passed; archive structure and token checks passed.
 - [x] Explain the export navigation after Manage: Settings → Export data → Database Export → Start export.
-- [ ] Add the current full database export and current storage downloads (waiting for the owner to export/download through Lovable Cloud; existing mirrors are not current full exports).
+- [x] Add the owner-supplied full database export to the private repository only; PostgreSQL archive index verified (39 public table-data entries and auth.users), Git blob hash matched the original 846020-byte file. Snapshot: 2026-12-16 04:51:07 UTC; no restore or live database changes.
+- [ ] Add current storage downloads (waiting for the owner to download the private buckets through Lovable Cloud; database export excludes file contents and existing mirrors are not current full backups).
 
 # WhatsApp writing forms
 - [x] Prepare dynamic writing forms and bind submitted answers to the existing customer quote session.

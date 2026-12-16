@@ -43,7 +43,7 @@
     "Destination application URL"
   ],
   "restore_notes": [
-    "Full current database export must be supplied separately",
+    "Owner-supplied full database export dated 2026-12-16 04:51:07 UTC is saved only in the private repository at data/full-export/conversation-compass-customer-trails_261216.backup; restore has not been tested",
     "Current storage files must be downloaded separately",
     "Existing table snapshots are historical, not a complete current export",
     "External service authorization is not included in source"
