@@ -1,7 +1,7 @@
 # Private GitHub handoff
-- [ ] Save all current tracked source, existing data snapshots/storage mirrors and sanitized current n8n workflows in the approved new private repository.
+- [x] Save all current tracked source, existing data snapshots/storage mirrors and sanitized current n8n workflows in the approved new private repository.
 - [x] Add import instructions that request secure secret cards and connector authorization in the destination account; do not promise automatic authorization.
-- [ ] Verify remote source manifest after upload (new repository privacy verified as private).
+- [x] Verify remote source manifest after upload: 1990 source files matched Git blob hashes byte-for-byte, plus transfer manifest; new repository privacy verified as private.
 - [x] Verify the preserved application: 142 test files / 877 tests passed; archive structure and token checks passed.
 - [x] Explain the export navigation after Manage: Settings → Export data → Database Export → Start export.
 - [ ] Add the current full database export and current storage downloads (waiting for the owner to export/download through Lovable Cloud; existing mirrors are not current full exports).
