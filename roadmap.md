@@ -38,7 +38,9 @@
 - [x] Reconnect GitHub API and n8n after workspace moves; save/select the encrypted n8n Header Auth credential; prepare updated workflow. Keep the active bot unchanged: n8n PUT publishes immediately, so application of this prepared update awaits app publication.
 - [x] Save a sanitized copy of the original active 66-node bot in `n8n/backups/` before deployment.
 - [x] Save the same sanitized legacy backup in the latest GitHub repository, `conversation-compass-customer-trails-7e2f3471`, as requested; GitHub confirmed creation.
-- [ ] Apply the shared adapter to the active n8n bot only after the published endpoint works. Blocked: two publish requests recorded the new commit, but the published URL still serves old-project HTML and `/api/public/bot-step` returns 404; preserve the active bot until the publication/domain association is corrected. Actual WhatsApp delivery then requires a real customer message.
+- [x] Apply the shared adapter to the active n8n bot after the published endpoint works: published authenticated POST returned 200; fresh live export updated with the encrypted credential; active version verified with 69 nodes and all unrelated services preserved.
+- [x] Verify published customer questions/options against the bot API at 45 kWh total night energy and above it, including result actions and restart; all 27 focused tests passed and the active adapter matches the tested code. Legacy backup remains identical in the project and latest GitHub repository.
+- [ ] Verify actual WhatsApp delivery through the updated workflow (waiting for a real user message; no customer test messages sent).
 - [x] Browser compared every displayed question and option against the authenticated bot API in preview, including the 45 kWh night boundary and automatic HV skip above it; all result buttons and restart matched. 27 focused engine/API/adapter tests passed.
 
 - [x] Final verification: 141 test files / 869 tests passed; build OK; signed continuation, result actions and Back browser verified.
