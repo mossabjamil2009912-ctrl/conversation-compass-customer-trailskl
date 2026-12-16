@@ -8,7 +8,12 @@ import {
 import { mergeFormulas, F } from "@/lib/formulas";
 import { visId } from "@/lib/customer-link";
 import { botQuoteTurn, quoteWhatsApp, botQuoteSchema } from "@/lib/customer-quote-bot";
-import { makeCustomerQuoteState, readCustomerQuoteState } from "@/lib/customer-link.server";
+import {
+  makeCustomerQuoteState,
+  readCustomerQuoteState,
+  makeCustomerToken,
+  readCustomerToken,
+} from "@/lib/customer-link.server";
 import snapshot from "../../data/backup/catalog_items.json";
 import type { CatItem } from "@/lib/auto-rules";
 const context = (hidden: string[] = [], limit = 45): QuoteContext => ({
@@ -188,4 +193,25 @@ describe("one customer and bot step engine", () => {
     expect(readCustomerQuoteState("967700000001", token, "test-secret")).toBeNull();
     expect(readCustomerQuoteState("967700000000", token + "x", "test-secret")).toBeNull();
   });
+});
+
+it("resumes links created from the +967 study-phone format", () => {
+  const secret = "test-only-secret";
+  const token = makeCustomerToken("+967777000111", secret);
+  const phone = readCustomerToken(token, secret);
+  expect(phone).toBe("967777000111");
+  const state = answer(start(), "res").state;
+  const signed = makeCustomerQuoteState("+967777000111", state, secret);
+  expect(readCustomerQuoteState(phone!, signed, secret)).toEqual(state);
+});
+
+it("the bot restart button returns to the same customer system-picker root", async () => {
+  const result = finish(answer(commercial(100), "pick"));
+  const next = await botQuoteTurn(
+    botQuoteSchema.parse({ state: result.state, input: "cq:result:reset" }),
+    async (q) => customerQuote(q, context()),
+  );
+  expect(next.step.id).toBe("system");
+  expect(next.state.answers).toEqual([]);
+  expect(next.lines).toEqual([]);
 });

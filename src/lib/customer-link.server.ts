@@ -5,16 +5,18 @@ const sig = (phone: string, secret: string) =>
 
 export function makeCustomerToken(phone: string, secret: string | undefined): string {
   if (!secret) throw new Error("missing secret");
-  return `${phone}.${sig(phone, secret)}`;
+  const canonical = phone.replace(/^\+/, "");
+  if (!/^\d{9,15}$/.test(canonical)) throw new Error("invalid phone");
+  return `${canonical}.${sig(canonical, secret)}`;
 }
 
 export function readCustomerToken(token: string, secret: string | undefined): string | null {
   if (!secret) return null;
   const [phone, s] = token.split(".");
-  if (!phone || !s || !/^\d{9,15}$/.test(phone)) return null;
+  if (!phone || !s || !/^\+?\d{9,15}$/.test(phone)) return null;
   const a = Buffer.from(s),
     b = Buffer.from(sig(phone, secret));
-  return a.length === b.length && timingSafeEqual(a, b) ? phone : null;
+  return a.length === b.length && timingSafeEqual(a, b) ? phone.replace(/^\+/, "") : null;
 }
 
 export function validCustomerSettingsPassword(
@@ -31,7 +33,7 @@ export function validCustomerSettingsPassword(
 export function makeCustomerQuoteState(phone: string, state: unknown, secret: string | undefined) {
   if (!secret) throw new Error("missing secret");
   const body = Buffer.from(
-    JSON.stringify({ phone, state, expires: Date.now() + 86400000 }),
+    JSON.stringify({ phone: phone.replace(/^\+/, ""), state, expires: Date.now() + 86400000 }),
   ).toString("base64url");
   return (
     body +
@@ -58,7 +60,10 @@ export function readCustomerQuoteState(
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
     const parsed = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
-    return parsed.phone === phone && parsed.expires > Date.now() ? parsed.state : null;
+    return String(parsed.phone).replace(/^\+/, "") === phone.replace(/^\+/, "") &&
+      parsed.expires > Date.now()
+      ? parsed.state
+      : null;
   } catch {
     return null;
   }

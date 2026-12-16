@@ -45,6 +45,12 @@ export async function botQuoteTurn(
     step.options.find(
       (o) => `cq:${step.id}:${o.id}` === text || o.id === text || o.label === text,
     ) ?? (/^\d+$/.test(text) ? step.options[Number(text) - 1] : undefined);
+  if (step.terminal && picked?.id === "reset")
+    return {
+      ...(await run({ state: result.state, action: "reset" })),
+      draft: {},
+      selectedAction: "",
+    };
   if (step.terminal)
     return {
       ...result,

@@ -1,3 +1,5 @@
+import { customerResultActions } from "./customer-result-actions";
+import { specFromLines } from "./report-spec";
 // One synchronous, replayable customer wizard. Web and WhatsApp only render its DTOs.
 import { z } from "zod";
 import {
@@ -747,14 +749,11 @@ function evaluate(state: QuoteState, ctx: QuoteContext): QuoteResult {
     throw new Pending({
       id: "result",
       title: "ملف المنظومة",
-      options: [
-        opt("quote", "عرض السعر"),
-        opt("pvsyst", "دراسة PVsyst"),
-        opt("feasibility", "الجدوى الاقتصادية"),
-        opt("sld", "مخطط SLD"),
-        opt("system-file", "ملف المنظومة"),
-        opt("buy", "متابعة الشراء"),
-      ].filter((o) => !hidden.has(visId("b", o.label))),
+      options: customerResultActions(
+        !!specFromLines(
+          lines.map((l) => ({ ...l, category: items.find((i) => i.key === l.key)?.category })),
+        ),
+      ).filter((o) => !hidden.has(visId("b", o.label))),
       fields: [],
       terminal: true,
     });

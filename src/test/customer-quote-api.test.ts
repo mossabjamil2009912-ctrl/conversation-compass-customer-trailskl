@@ -10,15 +10,21 @@ vi.mock("@/lib/customer-quote.server", () => ({
   })),
 }));
 afterEach(() => vi.unstubAllEnvs());
-const post = Route.options.server!.handlers!.POST!;
-const call = (body: string, secret?: string) =>
-  post({
+const handlers = Route.options.server?.handlers;
+if (!handlers || typeof handlers === "function") throw new Error("Missing API handlers");
+const post = handlers.POST;
+if (!post || typeof post !== "function") throw new Error("Missing POST handler");
+const call = async (body: string, secret?: string) => {
+  const response = await post({
     request: new Request("http://localhost/api/public/bot-step", {
       method: "POST",
       body,
       headers: secret ? { "x-bot-secret": secret } : {},
     }),
   } as Parameters<typeof post>[0]);
+  if (!(response instanceof Response)) throw new Error("Expected an HTTP response");
+  return response;
+};
 describe("protected customer bot API", () => {
   it("refuses unauthenticated callers before reading data", async () => {
     vi.stubEnv("BOT_INGEST_SECRET", "test-bot-key");

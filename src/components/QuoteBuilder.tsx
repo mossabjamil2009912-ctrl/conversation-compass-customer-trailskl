@@ -1,3 +1,4 @@
+import { CUSTOMER_RESTART_LABEL } from "@/lib/customer-result-actions";
 import { CustomerQuoteSteps } from "@/components/CustomerQuoteSteps";
 import type { QuoteResult, QuoteState } from "@/lib/customer-quote-engine";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -3091,7 +3092,7 @@ export function QuoteBuilder({
                   onClick={startOver}
                   className="rounded-xl border px-3 py-3 text-sm font-bold"
                 >
-                  الرجوع للبداية
+                  {CUSTOMER_RESTART_LABEL}
                 </button>
               )}
             </div>

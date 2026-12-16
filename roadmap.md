@@ -33,7 +33,7 @@
 - [x] Extract shared quote calculations and one deterministic step engine.
 - [x] Connect customer wizard and authenticated bot-step API to the same engine and current visibility.
 - [x] Adapt the existing n8n quote branch, preserving other services and durable session state.
-- [ ] Verify paths, hidden defaults, Back, voltage, grounding and WhatsApp transport; save workflow update.
+- [x] Verify paths, hidden defaults, Back, voltage, grounding and WhatsApp transport; authenticated live API reached results; mobile customer path and signed bot continuation reached the same quote/study/purchase buttons and Back without test writes.
 
-- [ ] Select the n8n Header Auth credential (user confirmed saving it), save the workflow draft and verify it.
+- [x] Save/select the encrypted n8n Header Auth credential; prepare updated workflow. Keep the active bot unchanged: n8n PUT publishes immediately, so application of this prepared update awaits app publication.
 - [ ] Publish app / activate updated bot only with explicit approval; live WhatsApp delivery awaits this.

@@ -53,3 +53,9 @@ use the editor.
 - Assistant file intent excludes specifications-only questions; explicit datasheet titles override legacy library classifications. Why: catalog requests must return files while specification requests reach the textual answer path.
 - Product specification requests use the live active catalog_items specs through findProductSpecifications before AI; match catalog brand aliases against keywords as well as titles. Why: written item specs must remain exact and alternate product names must not hide existing files.
 - Keep the customer header below the z-50 modal layer. Why: quote and study close controls must receive taps on mobile.
+
+- Customer quotes and the bot quote branch use `customer-quote-engine.ts`; only their renderers differ. Why: steps, labels, hidden defaults and calculations must update from one source.
+- Keep quote calculations in `quote-calculations.ts`, re-exported by QuoteBuilder for existing consumers. Why: the shared server engine must never import the React editor.
+- n8n uses an encrypted Header Auth credential in Customer Step API and per-phone CQ1 state; regenerate adapters with `scripts/sync-customer-bot.mjs`. Why: no secret or stale conversation state belongs in Code or static caches.
+- Signed customer continuations bind answers to the verified customer phone and expire; replay current rules on entry. Why: bot reports reuse the same quote without replacing an administrator session.
+- Customer result study labels and eligibility share `customer-result-actions.ts` / `report-spec.ts` with UserReports and the bot. Why: result menus must not invent buttons absent from the customer page.

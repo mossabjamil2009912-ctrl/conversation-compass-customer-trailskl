@@ -2022,7 +2022,13 @@
         }
       },
       "continueOnFail": true,
-      "notes": "Select an encrypted Header Auth credential: Name x-bot-secret, Value equal to BOT_INGEST_SECRET saved in Lovable. Do not paste the key into workflow code."
+      "notes": "Select an encrypted Header Auth credential: Name x-bot-secret, Value equal to BOT_INGEST_SECRET saved in Lovable. Do not paste the key into workflow code.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "h20ezMRdl1dibtGL",
+          "name": "ACTES Customer Path"
+        }
+      }
     }
   ],
   "connections": {

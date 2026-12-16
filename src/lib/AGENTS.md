@@ -1,3 +1,4 @@
+- Active customer/bot quoting is driven by `customer-quote-engine.ts` and live `bot-step`; legacy bot ports below apply only to retained legacy branches. Why: do not reintroduce independent customer/bot step logic.
 - M1D storage uses its own `RACK_M1D_*` + `KIT_M1D` items (M5 rack sizes) in `storage.ts` ↔ bot `ACTES_STORAGE_*` — change together.
 - Installation rules use `qty_mode: installation`, matching-capacity inverter quantities and exclusive `battery_presence` gates; synchronize the editor and bot port to prevent duplicate fees.
 - LV battery brand choice: `lv-battery.ts` ↔ bot `ACTES_LVBAT` (16 kWh, sized systems) and `ACTES_RESBAT` (5.12 kWh, ready-made home systems) — change together.
