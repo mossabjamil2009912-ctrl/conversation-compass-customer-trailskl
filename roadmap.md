@@ -36,6 +36,7 @@
 - [x] Verify paths, hidden defaults, Back, voltage, grounding and WhatsApp transport; authenticated live API reached results; mobile customer path and signed bot continuation reached the same quote/study/purchase buttons and Back without test writes.
 
 - [x] Reconnect GitHub API and n8n after workspace moves; save/select the encrypted n8n Header Auth credential; prepare updated workflow. Keep the active bot unchanged: n8n PUT publishes immediately, so application of this prepared update awaits app publication.
-- [ ] Publish app / activate updated bot only with explicit approval; live WhatsApp delivery awaits this.
+- [x] Save a sanitized copy of the original active 66-node bot in `n8n/backups/` before deployment.
+- [ ] Publish the approved app, apply the shared adapter to the active n8n bot and verify step/button parity; actual WhatsApp delivery requires a real customer message.
 
 - [x] Final verification: 141 test files / 869 tests passed; build OK; signed continuation, result actions and Back browser verified.
