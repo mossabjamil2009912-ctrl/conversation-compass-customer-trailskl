@@ -91,6 +91,31 @@ export const getCatalog = createServerFn({ method: "POST" })
     };
   });
 
+/** Only public product names and specifications, never prices or private records. */
+export const findProductSpecifications = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ text: z.string().max(500), previous: z.string().max(500).optional() }).parse(d))
+  .handler(async ({ data }) => {
+    const { specificationQuestion, itemSpecifications } = await import("./product-specs");
+    const question = specificationQuestion(data.text, data.previous);
+    if (!question) return null;
+    const { supabaseAdmin: db } = await import("./db.server");
+    const { matchesProductBrand, productRequest } = await import("./catalog-pick");
+    const { brand } = productRequest(question);
+    const items = [];
+    let offset = 0;
+    // Stable pagination respects a backend response cap smaller than the requested page.
+    for (;;) {
+      const { data: rows, error } = await db.from("catalog_items")
+        .select("key,name,specs").eq("active", true).eq("kind", "item")
+        .order("key").range(offset, offset + 199);
+      if (error) throw new Error("تعذر قراءة مواصفات قائمة الأصناف");
+      if (!rows?.length) break;
+      items.push(...rows.filter((item) => brand && matchesProductBrand(item.name, brand)));
+      offset += rows.length;
+    }
+    return { content: itemSpecifications(items, question) };
+  });
+
 /** Assistant: "كتالوج سوليس 50" -> exactly one matching catalog (or a short reason). */
 export const findCatalogFile = createServerFn({ method: "POST" })
   .inputValidator((d) =>

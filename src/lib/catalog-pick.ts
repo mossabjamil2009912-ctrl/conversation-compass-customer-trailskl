@@ -23,7 +23,22 @@ const digits = (s: string) =>
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
 
-const brandOf = (s: string) => BRANDS.find(([r]) => r.test(s))?.[1] ?? null;
+export const brandOf = (s: string) => BRANDS.find(([r]) => r.test(s))?.[1] ?? null;
+
+export const normalizeProductText = (s: string) => digits(s).toLowerCase()
+  .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/[\u064B-\u065F]/g, "");
+
+export function productRequest(text: string) {
+  const t = normalizeProductText(text);
+  const kw = t.match(/\d+(?:\.\d+)?/);
+  const brand = brandOf(t) ?? t.replace(/اريد|ابغي|ابغى|هات|ارسل(?:ي|لي)?|اعطني|ممكن|لو سمحت|كتالوج|كاتالوج|catalog|مواصفات|specifications?|specs?|ما هي|ماهي|ما|هي|المنتج|ملف|pdf|كيلو(?:وات)?|ساعة|وات|\d+(?:\.\d+)?|[؟?،,]/gi, " ").trim();
+  return { brand, kw: kw ? Number(kw[0]) : null };
+}
+
+export function matchesProductBrand(text: string, brand: string) {
+  const known = BRANDS.find(([, b]) => b === brand);
+  return known ? known[0].test(text) : normalizeProductText(text).includes(brand);
+}
 
 export function documentType(text: string): string {
   if (/datasheet|data ?sheet|داتا ?شيت|داتاشيت/i.test(text)) return "datasheet";
@@ -46,7 +61,7 @@ export function parseCatalogRequest(text: string): { brand: string; kw: number |
     )
   )
     return null;
-  const brand = brandOf(t);
+  const brand = productRequest(t).brand;
   if (!brand) return null;
   const m = t.match(/(\d+(?:\.\d+)?)/);
   return { brand, kw: m ? Number(m[1]) : null };
@@ -125,14 +140,16 @@ export function pickCatalog(
   const mine = cats
     .filter(
       (c) =>
-        (c.brand || brandOf(c.title) || brandOf(c.keywords)) === brand ||
+        c.brand === brand || matchesProductBrand(`${c.title} ${c.keywords}`, brand) ||
         (brand === "fidus" && /fidus|ف[يى]دوس/i.test(`${c.title} ${c.keywords}`)),
     )
     .filter((c) => family.includes(c.doc_type || documentType(c.title)));
   const titles = [...new Set(mine.map((c) => c.title))];
   if (kw == null) {
+    const primary = mine.filter((c) => (c.brand || brandOf(c.title)) === brand);
+    if (primary.length === 1 && primary[0]) return { kind: "one", cat: primary[0] };
     const only = mine[0];
-    if (mine.length === 1 && only) return { kind: "one", cat: only };
+    if (titles.length === 1 && only) return { kind: "one", cat: only };
     return mine.length ? { kind: "ask", options: titles } : { kind: "none", options: [] };
   }
   const scored = mine

@@ -24,3 +24,7 @@
 
 # Quote display and close control
 - [x] Hid the kWh tariff in both wizard paths without changing calculations; mobile browser verified close and reopen in customer/user paths with mocked saves; 28 related tests passed.
+
+# Exact assistant product answers
+- [x] Return live item-list specifications as text; support model follow-ups and all file-request phrasings.
+- [x] Match Hithium 16 to MaxPower 16; browser verified downloadable PDF, live Solis 50 specs after model selection, and a subsequent catalog request. All 842 tests passed.

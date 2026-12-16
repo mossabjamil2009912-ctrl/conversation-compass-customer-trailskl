@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Download, Eye, FileText, Loader2, Mic, Square, Volume2, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { PdfView } from "@/components/PdfView";
-import { findCatalogFile } from "@/lib/catalogs.functions";
+import { findCatalogFile, findProductSpecifications } from "@/lib/catalogs.functions";
 import { useBackLayer } from "@/lib/use-back-layer";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -199,6 +199,11 @@ export function CatalogAssistant({
     setBusy(true);
     try {
       const previous = msgs.filter((m) => m.role === "user").at(-1)?.content;
+      const specs = await findProductSpecifications({ data: { text: q, ...(previous ? { previous } : {}) } });
+      if (specs) {
+        setMsgs((m) => [...m, { role: "assistant", content: specs.content }]);
+        return;
+      }
       const f = await findCatalogFile({ data: { text: q, ...(previous ? { previous } : {}) } });
       if (f) {
         const reply: Msg =
