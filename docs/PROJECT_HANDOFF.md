@@ -1,3 +1,7 @@
+# Current migration instructions
+
+Read `docs/IMPORT-START-HERE.md` and `docs/SETUP-REQUIREMENTS.json` first. The notes below are historical; their snapshot dates and connection claims are not current guarantees.
+
 # ACTES CRM — Handoff (read first after importing)
 
 Brand: **ACTES** (never ACTS). Published: https://conversation-compass-customer-trails.lovable.app

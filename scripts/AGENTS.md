@@ -1,4 +1,4 @@
-- `export-data.mjs` writes the full data snapshot to `data/backup/*.json` (+ `_schema.json`); re-run before handoff so a GitHub import restores the latest data.
+- `export-data.mjs` is retained legacy code, not the supported Cloud full-export path; use More → Database → Manage → Settings → Export data for complete current backups. Why: historical table snapshots omit accounts and current schema/data.
 - `import-data.mjs` restores `data/backup/*.json` (upsert, parents first) after importing the repo into a new project.
 - `import-storage.mjs` re-uploads cloud storage files mirrored (manually, on request) in `data/storage/<bucket>/` + `manifest.json`; the daily job covers tables only since scheduled requests get cut off.
 

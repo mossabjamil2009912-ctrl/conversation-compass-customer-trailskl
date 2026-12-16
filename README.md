@@ -1,3 +1,7 @@
+# Current private handoff
+
+Start with [Import and setup instructions](docs/IMPORT-START-HERE.md). Credentials are never included; historical data snapshots are not a current full database export.
+
 # Conversation Compass Customer Trails
 
 https://github.com/mossabjamil2009912-ctrl/conversation-compass-customer-trailspp

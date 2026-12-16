@@ -1,3 +1,10 @@
+# Private GitHub handoff
+- [ ] Save all current tracked source, existing data snapshots/storage mirrors and sanitized current n8n workflows in the approved new private repository.
+- [x] Add import instructions that request secure secret cards and connector authorization in the destination account; do not promise automatic authorization.
+- [ ] Verify repository privacy and source manifest after upload.
+- [x] Verify the preserved application: 142 test files / 877 tests passed; archive structure and token checks passed.
+- [ ] Add the current full database export and current storage downloads (waiting for the owner to export/download through Lovable Cloud; existing mirrors are not current full exports).
+
 # WhatsApp writing forms
 - [x] Prepare dynamic writing forms and bind submitted answers to the existing customer quote session.
 - [x] Verify 35 focused tests, generated node syntax, repeatable generation and a fresh live workflow diff: only the three intended nodes change; existing connections and credentials remain intact.
