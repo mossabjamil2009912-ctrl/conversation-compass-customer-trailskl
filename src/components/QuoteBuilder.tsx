@@ -1575,7 +1575,12 @@ export function QuoteBuilder({
     >
       <section className={`flex min-h-0 min-w-0 flex-col gap-3 ${userMode ? "pt-4" : ""}`}>
         {customerMode ? (
-          <CustomerQuoteSteps key={engineKey} initialState={engineKey === 0 ? initialQuoteState : undefined} context={engineContext} onResult={engineFinished} />
+          <CustomerQuoteSteps
+            key={engineKey}
+            initialState={engineKey === 0 ? initialQuoteState : undefined}
+            context={engineContext}
+            onResult={engineFinished}
+          />
         ) : (
           <>
             <div

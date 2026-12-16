@@ -15,7 +15,10 @@ var __cqResume =
   !/^aq_|^buy_|^study_|^sld_/.test(text);
 if (text !== "0" && (__cqEntry || /^cq_/.test(step) || __cqResume)) {
   var __cqInput = __cqEntry && step !== "menu_sys3" ? "" : text;
-  var __cqState = __cqSaved || { state: { answers: [] }, draft: {} };
+  var __cqState =
+    __cqEntry && step !== "menu_sys3"
+      ? { state: { answers: [] }, draft: {} }
+      : __cqSaved || { state: { answers: [] }, draft: {} };
   var __cqRequest = {
     state: __cqState.state,
     draft: __cqState.draft || {},
@@ -23,14 +26,8 @@ if (text !== "0" && (__cqEntry || /^cq_/.test(step) || __cqResume)) {
   };
   var __cqResult = null;
   try {
-    __cqResult = await this.helpers.httpRequest({
-      method: "POST",
-      url: SUP_TICKET_URL.replace("bot-ticket", "bot-step"),
-      headers: { "x-bot-secret": SUP_TICKET_SECRET },
-      body: __cqRequest,
-      json: true,
-      timeout: 15000,
-    });
+    // The HTTP node uses encrypted Header Auth; Code never reads or stores the key.
+    __cqResult = $("Customer Step API").first().json;
     if (!__cqResult || !__cqResult.step || !__cqResult.state || !__cqResult.wa_payload)
       throw new Error("Invalid customer step response");
   } catch (__cqError) {
@@ -136,14 +133,7 @@ if (text !== "0" && (__cqEntry || /^cq_/.test(step) || __cqResume)) {
     // A signed link resumes the answers without exposing or replacing any administrator session.
     if (__cqAction && __cqAction !== "quote" && __cqAction !== "name") {
       try {
-        var __cqLink = await this.helpers.httpRequest({
-          method: "POST",
-          url: SUP_TICKET_URL.replace("bot-ticket", "customer-link"),
-          headers: { "x-bot-secret": SUP_TICKET_SECRET },
-          body: { phone: phone, state: __cqResult.state },
-          json: true,
-          timeout: 10000,
-        });
+        var __cqLink = { url: __cqResult.customer_url };
         if (!__cqLink || !__cqLink.url) throw new Error("Missing customer link");
         var __cqTitle = (__cqResult.step.options || []).filter(function (o) {
           return o.id === __cqAction;

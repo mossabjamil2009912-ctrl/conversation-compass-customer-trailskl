@@ -7,6 +7,7 @@ import {
   type AnswerValue,
 } from "./customer-quote-engine";
 export const botQuoteSchema = z.object({
+  phone: z.string().max(30).optional(),
   state: quoteStateSchema.default({ answers: [] }),
   input: z.string().max(2000).default(""),
   draft: z.record(z.string().max(80), z.number().int().min(0).max(1)).default({}),

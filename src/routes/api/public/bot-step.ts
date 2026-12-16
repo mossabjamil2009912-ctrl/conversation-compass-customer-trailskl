@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { timingSafeEqual } from "node:crypto";
+import { customerQuote } from "@/lib/customer-quote-engine";
 import { botQuoteSchema, botQuoteTurn, quoteWhatsApp } from "@/lib/customer-quote-bot";
 
 export const Route = createFileRoute("/api/public/bot-step")({
@@ -20,10 +21,26 @@ export const Route = createFileRoute("/api/public/bot-step")({
           return Response.json({ error: "طلب غير صالح" }, { status: 400 });
         }
         try {
-          const { liveCustomerQuote } = await import("@/lib/customer-quote.server");
-          const result = await botQuoteTurn(input, liveCustomerQuote);
+          const { loadCustomerQuoteContext } = await import("@/lib/customer-quote.server");
+          const context = await loadCustomerQuoteContext();
+          const result = await botQuoteTurn(input, async (request) =>
+            customerQuote(request, context),
+          );
+          let customer_url = "";
+          if (input.phone && result.step.terminal) {
+            const { normalizeYemeniPhone } = await import("@/lib/study-sms");
+            const phone = normalizeYemeniPhone(input.phone);
+            if (!phone) return Response.json({ error: "رقم غير صالح" }, { status: 400 });
+            const { makeCustomerToken, makeCustomerQuoteState } =
+              await import("@/lib/customer-link.server");
+            customer_url = `${new URL(request.url).origin}/customer?t=${encodeURIComponent(makeCustomerToken(phone, process.env["BOT_INGEST_SECRET"]))}&q=${encodeURIComponent(makeCustomerQuoteState(phone, result.state, process.env["BOT_INGEST_SECRET"]))}`;
+          }
           return Response.json(
-            { ...result, wa_payload: quoteWhatsApp(result.step, "", result.draft, result.error) },
+            {
+              ...result,
+              customer_url,
+              wa_payload: quoteWhatsApp(result.step, "", result.draft, result.error),
+            },
             { headers: { "Cache-Control": "no-store" } },
           );
         } catch (error) {

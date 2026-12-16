@@ -30,7 +30,10 @@
 - [x] Match Hithium 16 to MaxPower 16; browser verified downloadable PDF, live Solis 50 specs after model selection, and a subsequent catalog request. All 842 tests passed.
 
 # Unified customer / bot quote engine
-- [ ] Extract shared quote calculations and one deterministic step engine.
-- [ ] Connect customer wizard and authenticated bot-step API to the same engine and current visibility.
-- [ ] Adapt the existing n8n quote branch, preserving other services and durable session state.
+- [x] Extract shared quote calculations and one deterministic step engine.
+- [x] Connect customer wizard and authenticated bot-step API to the same engine and current visibility.
+- [x] Adapt the existing n8n quote branch, preserving other services and durable session state.
 - [ ] Verify paths, hidden defaults, Back, voltage, grounding and WhatsApp transport; save workflow update.
+
+- [ ] Select the n8n Header Auth credential (user confirmed saving it), save the workflow draft and verify it.
+- [ ] Publish app / activate updated bot only with explicit approval; live WhatsApp delivery awaits this.

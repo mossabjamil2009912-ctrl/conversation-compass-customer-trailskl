@@ -4,7 +4,7 @@ import { parseVisibility } from "./customer-link";
 import type { CatItem } from "./auto-rules";
 
 /** Caller authenticates first. Read current settings for every bot turn; no stale catalog cache. */
-export async function liveCustomerQuote(request: QuoteRequest) {
+export async function loadCustomerQuoteContext() {
   const { supabaseAdmin } = await import("./db.server");
   const { data: settings, error } = await supabaseAdmin
     .from("app_settings")
@@ -36,10 +36,14 @@ export async function liveCustomerQuote(request: QuoteRequest) {
   } catch {
     /* defaults */
   }
-  return customerQuote(request, {
+  return {
     items,
     formulas: mergeFormulas(raw),
     price: Number(get("kwh_price")?.value) || 290,
     hidden: parseVisibility(get("customer_visibility")?.text_value).hidden,
-  });
+  };
+}
+
+export async function liveCustomerQuote(request: QuoteRequest) {
+  return customerQuote(request, await loadCustomerQuoteContext());
 }
